@@ -1,4 +1,6 @@
-import { SendIcon, StopIcon, PlusIcon, CloseIcon } from '../../commons/components/Icon.jsx';
+import { SendIcon, StopIcon, PlusIcon, CloseIcon, FileIcon } from '../../commons/components/Icon.jsx';
+import Spinner from '../../commons/components/Spinner.jsx';
+import showToast from '../../commons/components/Toast.jsx';
 import ApiClient from '../../commons/http/ApiClient.js';
 import isMobile from '../../commons/utils/isMobile.js';
 import { isModalOpen } from '../../commons/components/Modal.jsx';
@@ -14,11 +16,20 @@ const ACCEPTED_TYPES_BY_MODALITY = {
 export default function Composer({ botId, inputModalities, isNewChat, isWorking, isDisabled, onSend, onStop }) {
   const [content, setContent] = useState("");
   const [attachments, setAttachments] = useState([]);
-  const [isUploading, setIsUploading] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
   const wasWorkingRef = useRef(isWorking);
+  const nextAttachmentKeyRef = useRef(0);
+  const dragDepthRef = useRef(0);
+
+  let supportedModalities = Object.keys(ACCEPTED_TYPES_BY_MODALITY);
+  if (inputModalities !== null) {
+    supportedModalities = supportedModalities.filter(modality => inputModalities.includes(modality));
+  }
+  const acceptedTypes = supportedModalities.flatMap(modality => ACCEPTED_TYPES_BY_MODALITY[modality]);
+  const canAttach = acceptedTypes.length > 0;
 
   useLayoutEffect(() => {
     const textarea = textareaRef.current;
@@ -39,6 +50,59 @@ export default function Composer({ botId, inputModalities, isNewChat, isWorking,
     wasWorkingRef.current = isWorking;
   }, [isWorking]);
 
+  // Drag events fire on every element the pointer crosses, so a running count tells when the drag has really left the window.
+  useEffect(() => {
+    function isFileDrag(event) {
+      return event.dataTransfer.types.includes("Files");
+    }
+
+    function handleDragEnter(event) {
+      if (!isFileDrag(event)) {
+        return;
+      }
+      dragDepthRef.current += 1;
+      setIsDragging(true);
+    }
+
+    function handleDragLeave(event) {
+      if (!isFileDrag(event)) {
+        return;
+      }
+      dragDepthRef.current -= 1;
+      if (dragDepthRef.current === 0) {
+        setIsDragging(false);
+      }
+    }
+
+    function handleDragOver(event) {
+      if (isFileDrag(event)) {
+        event.preventDefault();
+      }
+    }
+
+    function handleDrop(event) {
+      if (!isFileDrag(event)) {
+        return;
+      }
+      event.preventDefault();
+      dragDepthRef.current = 0;
+      setIsDragging(false);
+      addFiles(Array.from(event.dataTransfer.files));
+    }
+
+    window.addEventListener("dragenter", handleDragEnter);
+    window.addEventListener("dragleave", handleDragLeave);
+    window.addEventListener("dragover", handleDragOver);
+    window.addEventListener("drop", handleDrop);
+    return () => {
+      window.removeEventListener("dragenter", handleDragEnter);
+      window.removeEventListener("dragleave", handleDragLeave);
+      window.removeEventListener("dragover", handleDragOver);
+      window.removeEventListener("drop", handleDrop);
+    };
+  }, [botId, acceptedTypes.join(",")]);
+
+  const isUploading = attachments.some(attachment => attachment.attachmentId === null);
   const hasInput = content.trim() !== "" || attachments.length > 0;
   const canSend = hasInput && !isDisabled && !isWorking && !isUploading && !isSending;
 
@@ -90,44 +154,85 @@ export default function Composer({ botId, inputModalities, isNewChat, isWorking,
   function handleFilesSelected(event) {
     const files = Array.from(event.target.files);
     event.target.value = "";
-
-    setIsUploading(true);
-    Promise.all(files.map(file => ApiClient.uploadAttachment(botId, file)))
-      .then(uploaded => setAttachments(previous => [...previous, ...uploaded]))
-      .finally(() => setIsUploading(false));
+    addFiles(files);
   }
 
-  function handleRemoveAttachment(attachmentId) {
-    setAttachments(previous => previous.filter(attachment => attachment.attachmentId !== attachmentId));
+  function addFiles(files) {
+    const rejectedFiles = files.filter(file => !acceptedTypes.includes(file.type));
+    if (!canAttach) {
+      showToast("This model only reads text");
+    } else if (rejectedFiles.length > 0) {
+      showToast(`Can't attach ${rejectedFiles.map(file => file.name).join(", ")}`);
+    }
+
+    files.filter(file => acceptedTypes.includes(file.type)).forEach(uploadFile);
   }
 
-  const attachmentChips = attachments.map(attachment => (
-    <div key={attachment.attachmentId} className="composer-attachment">
-      <span className="composer-attachment-name">{attachment.filename}</span>
-      <CloseIcon onClick={() => handleRemoveAttachment(attachment.attachmentId)} />
-    </div>
-  ));
+  function uploadFile(file) {
+    const key = nextAttachmentKeyRef.current;
+    nextAttachmentKeyRef.current += 1;
+    setAttachments(previous => [...previous, { key, filename: file.name, mimeType: file.type, attachmentId: null }]);
+
+    ApiClient.uploadAttachment(botId, file)
+      .then(uploaded => {
+        setAttachments(previous => previous.map(attachment => {
+          if (attachment.key !== key) {
+            return attachment;
+          }
+          return { ...attachment, attachmentId: uploaded.attachmentId };
+        }));
+      })
+      .catch(() => removeAttachment(key));
+  }
+
+  function removeAttachment(key) {
+    setAttachments(previous => previous.filter(attachment => attachment.key !== key));
+  }
+
+  const attachmentCards = attachments.map(attachment => {
+    const isImage = attachment.mimeType.startsWith("image/");
+
+    let preview = <div className="composer-attachment-tile"><Spinner /></div>;
+    if (attachment.attachmentId !== null && isImage) {
+      preview = <img className="composer-attachment-thumbnail" src={`/api/attachments/${attachment.attachmentId}/`} alt={attachment.filename} />;
+    } else if (attachment.attachmentId !== null) {
+      preview = <div className="composer-attachment-tile"><FileIcon /></div>;
+    }
+
+    let info = null;
+    if (!isImage) {
+      const typeLabel = attachment.mimeType.split("/")[1].toUpperCase();
+      info = (
+        <div className="composer-attachment-info">
+          <span className="composer-attachment-name">{attachment.filename}</span>
+          <span className="composer-attachment-type">{typeLabel}</span>
+        </div>
+      );
+    }
+
+    return (
+      <div key={attachment.key} className={`composer-attachment ${isImage ? "is-image" : ""}`} title={attachment.filename}>
+        {preview}
+        {info}
+        <button type="button" className="composer-attachment-remove" onClick={() => removeAttachment(attachment.key)} title="Remove"><CloseIcon /></button>
+      </div>
+    );
+  });
 
   let attachmentsElement = null;
-  if (attachmentChips.length > 0 || isUploading) {
-    let uploadingElement = null;
-    if (isUploading) {
-      uploadingElement = <div className="composer-attachment is-uploading">Uploading…</div>;
-    }
-    attachmentsElement = <div className="composer-attachments">{attachmentChips}{uploadingElement}</div>;
+  if (attachmentCards.length > 0) {
+    attachmentsElement = <div className="composer-attachments">{attachmentCards}</div>;
+  }
+
+  let dropOverlay = null;
+  if (isDragging) {
+    dropOverlay = <div className="composer-drop-overlay"><div className="composer-drop-overlay-label">Drop files here</div></div>;
   }
 
   let actionButton = <button type="button" className="composer-button is-primary" onClick={handleSendClick} disabled={!canSend} title="Send"><SendIcon /></button>;
   if (isWorking) {
     actionButton = <button type="button" className="composer-button is-primary" onClick={onStop} disabled={isDisabled} title="Stop"><StopIcon /></button>;
   }
-
-  let supportedModalities = Object.keys(ACCEPTED_TYPES_BY_MODALITY);
-  if (inputModalities !== null) {
-    supportedModalities = supportedModalities.filter(modality => inputModalities.includes(modality));
-  }
-  const acceptedTypes = supportedModalities.flatMap(modality => ACCEPTED_TYPES_BY_MODALITY[modality]);
-  const canAttach = acceptedTypes.length > 0;
 
   let attachTitle = "Attach files";
   if (!canAttach) {
@@ -141,6 +246,7 @@ export default function Composer({ botId, inputModalities, isNewChat, isWorking,
 
   return (
     <div className="composer">
+      {dropOverlay}
       <div className="composer-box">
         {attachmentsElement}
         <div className="composer-row">
