@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"squad/features/bots"
 	"strconv"
 	"strings"
@@ -12,6 +13,7 @@ import (
 )
 
 const hackerNewsBaseURL = "https://hn.algolia.com/api/v1"
+const hackerNewsFirebaseURL = "https://hacker-news.firebaseio.com/v0"
 
 var hackerNewsListingTags = map[string]string{
 	"top":  "front_page",
@@ -37,6 +39,7 @@ type hackerNewsHit struct {
 }
 
 type hackerNewsItem struct {
+	ID       int              `json:"id"`
 	Type     string           `json:"type"`
 	Author   string           `json:"author"`
 	Text     string           `json:"text"`
@@ -69,7 +72,7 @@ func registerHackerNewsTools() {
 
 	register("hackernews", Tool{
 		Name:        "hackernews_comments",
-		Description: "Read the comment thread of a Hacker News story, flattened with indentation for replies.",
+		Description: "Read the comment thread of a Hacker News story, flattened with indentation for replies. Top-level comments come in Hacker News's ranked order, best first.",
 		Parameters: objectSchema(map[string]any{
 			"itemId":   stringProperty("The story id from a search or listing result."),
 			"maxDepth": integerProperty("How deep to follow replies. Defaults to 3."),
@@ -189,6 +192,14 @@ func runHackerNewsComments(ctx context.Context, bot bots.Bot, arguments string) 
 		return "", err
 	}
 
+	// Algolia returns comments oldest first, and only the official API knows HN's ranked order.
+	var ranked struct {
+		Kids []int `json:"kids"`
+	}
+	if err := sendJSONRequest(ctx, http.MethodGet, hackerNewsFirebaseURL+"/item/"+url.PathEscape(args.ItemID)+".json", nil, nil, &ranked); err == nil {
+		rankHackerNewsComments(story.Children, ranked.Kids)
+	}
+
 	lines := []string{}
 	var walk func(item hackerNewsItem, depth int)
 	walk = func(item hackerNewsItem, depth int) {
@@ -218,4 +229,22 @@ func runHackerNewsComments(ctx context.Context, bot bots.Bot, arguments string) 
 	}
 
 	return strings.Join(lines, "\n"), nil
+}
+
+func rankHackerNewsComments(comments []hackerNewsItem, rankedIDs []int) {
+	positions := map[int]int{}
+	for index, id := range rankedIDs {
+		positions[id] = index
+	}
+
+	position := func(comment hackerNewsItem) int {
+		if index, ok := positions[comment.ID]; ok {
+			return index
+		}
+		return len(rankedIDs)
+	}
+
+	slices.SortStableFunc(comments, func(a, b hackerNewsItem) int {
+		return position(a) - position(b)
+	})
 }
