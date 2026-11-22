@@ -30,6 +30,7 @@
 
     textarea {
         width: 100%;
+        font-family: var(--font-family-code);
         resize: none;
         tab-size: 4;
     }

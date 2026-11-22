@@ -1,6 +1,7 @@
 import Button from '../../commons/components/Button.jsx';
 import Input from '../../commons/components/Input.jsx';
 import SegmentedControl from '../../commons/components/SegmentedControl.jsx';
+import { CheckboxCheckedIcon, CheckboxUncheckedIcon } from '../../commons/components/Icon.jsx';
 import ApiClient from '../../commons/http/ApiClient.js';
 
 const { useState } = React;
@@ -55,12 +56,19 @@ export default function ScheduleForm({ botId, schedule, onSaved, onCancel }) {
 
   let weekdaysElement = null;
   if (frequency === "weekly") {
-    const checkboxes = WEEKDAYS.map(weekday => (
-      <label key={weekday.value} className="schedules-pane-weekday">
-        <input type="checkbox" checked={weekdays.includes(weekday.value)} onChange={() => handleWeekdayChange(weekday.value)} />
-        {weekday.label}
-      </label>
-    ));
+    const checkboxes = WEEKDAYS.map(weekday => {
+      const isChecked = weekdays.includes(weekday.value);
+      let icon = <CheckboxUncheckedIcon />;
+      if (isChecked) {
+        icon = <CheckboxCheckedIcon />;
+      }
+      return (
+        <button key={weekday.value} type="button" className={`schedules-pane-weekday ${isChecked ? "is-checked" : ""}`} aria-pressed={isChecked} onClick={() => handleWeekdayChange(weekday.value)}>
+          {icon}
+          {weekday.label}
+        </button>
+      );
+    });
     weekdaysElement = <div className="schedules-pane-weekdays">{checkboxes}</div>;
   }
 

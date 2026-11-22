@@ -71,7 +71,7 @@ export default function BotToolsPane({ bot, onSaved }) {
     let description = group.description;
     if (!group.isAvailable) {
       description = group.setupHint;
-    } else if (group.connection !== null && groupConnections.length === 0) {
+    } else if (isEnabled && group.connection !== null && groupConnections.length === 0) {
       description = `Add a connection to use ${group.name}.`;
     }
 
@@ -83,14 +83,17 @@ export default function BotToolsPane({ bot, onSaved }) {
         </div>
       ));
 
-      connectionList = (
-        <div className="bot-tools-pane-connections">
-          {connectionItems}
-          <div className="bot-tools-pane-connection add" onClick={() => handleAddConnectionClick(group)}>
+      if (isEnabled) {
+        connectionItems.push(
+          <div key="add" className="bot-tools-pane-connection add" onClick={() => handleAddConnectionClick(group)}>
             <span className="bot-tools-pane-connection-name">Add connection</span>
           </div>
-        </div>
-      );
+        );
+      }
+
+      if (connectionItems.length > 0) {
+        connectionList = <div className="bot-tools-pane-connections">{connectionItems}</div>;
+      }
     }
 
     return (

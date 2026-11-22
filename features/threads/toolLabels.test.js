@@ -23,6 +23,11 @@ test('done labels split the action from its detail', () => {
   assert.deepEqual(getDoneLabel(toolCall('new_tool', {})), { label: 'Used new tool', detail: '' });
 });
 
+test('done labels name the connection when the bot has several', () => {
+  assert.deepEqual(getDoneLabel(toolCall('calendar_events', { from: '2026-11-22', to: '2026-12-22', connection: 'Work' })), { label: 'Checked the calendar: Work', detail: '2026-11-22 to 2026-12-22' });
+  assert.deepEqual(getDoneLabel(toolCall('zen_list_tags', { connection: 'Home' })), { label: 'Checked Zen tags: Home', detail: '' });
+});
+
 test('summaries count the calls', () => {
   assert.equal(getSummaryLabel([toolCall('read_file', { name: 'a.md' })]), 'Used a tool');
   assert.equal(getSummaryLabel([toolCall('read_file', { name: 'a.md' }), toolCall('read_file', { name: 'b.md' })]), 'Used 2 tools');

@@ -36,10 +36,19 @@ export function getDoneLabel(toolCall) {
   if (labels === undefined) {
     return { label: `Used ${humanize(toolCall.function.name)}`, detail: "" };
   }
-  if (labels.detail === undefined) {
-    return { label: labels.done, detail: "" };
+  const args = parseArguments(toolCall.function.arguments);
+
+  let label = labels.done;
+  if (args.connection !== undefined) {
+    label = `${labels.done}: ${args.connection}`;
   }
-  return { label: labels.done, detail: labels.detail(parseArguments(toolCall.function.arguments)) ?? "" };
+
+  let detail = "";
+  if (labels.detail !== undefined) {
+    detail = labels.detail(args) ?? "";
+  }
+
+  return { label, detail };
 }
 
 export function getToolGroup(toolCall) {
