@@ -117,7 +117,7 @@ func TestCalendarToolReadsTheConnectionLink(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	output := Run(context.Background(), bot, llm.ToolCall{Function: llm.FunctionCall{Name: "calendar_events", Arguments: `{"from":"2026-11-12","to":"2026-11-12"}`}})
+	output := Run(context.Background(), bot, llm.ToolCall{Function: llm.FunctionCall{Name: "calendar_list_events", Arguments: `{"from":"2026-11-12","to":"2026-11-12"}`}})
 	expected := "- Thu 12 Nov 2026, 02:00 to 03:00: Dr Tan, follow-up (Clinic)\n  Bring reports\n  Ask about the dosage"
 	if output != expected {
 		t.Fatalf("unexpected output:\n%s", output)

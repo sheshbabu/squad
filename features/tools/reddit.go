@@ -80,7 +80,7 @@ func registerRedditTools() {
 	})
 
 	register("reddit", Tool{
-		Name:        "reddit_listing",
+		Name:        "reddit_list_posts",
 		Description: "List posts from subreddits, for example the top posts of the week.",
 		Parameters: objectSchema(map[string]any{
 			"subreddits": subredditsProperty,
@@ -92,7 +92,7 @@ func registerRedditTools() {
 	})
 
 	register("reddit", Tool{
-		Name:        "reddit_comments",
+		Name:        "reddit_read_comments",
 		Description: "Read the comments of a Reddit post, flattened and sorted by score. Low-scoring comments are dropped because that is where the substance tends to be.",
 		Parameters: objectSchema(map[string]any{
 			"permalink": stringProperty("The post permalink from a search or listing result, starting with /r/."),

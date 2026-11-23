@@ -32,7 +32,7 @@ func registerExaTools() {
 
 	register("web", Tool{
 		Name:        "web_search",
-		Description: "Search the web with Exa, a semantic search engine. Phrase the query as a description of the page you want, not as keywords. Returns titles, URLs and highlights; use fetch_url to read a result in full.",
+		Description: "Search the web with Exa, a semantic search engine. Phrase the query as a description of the page you want, not as keywords. Returns titles, URLs and highlights; use web_fetch to read a result in full.",
 		Parameters: objectSchema(map[string]any{
 			"query":      stringProperty("A description of the page to find."),
 			"timeFilter": enumProperty("Only return pages published within this period.", "day", "week", "month", "year", "all"),

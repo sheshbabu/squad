@@ -237,7 +237,7 @@ func TestBuildRequestClearsToolResultsFromEarlierTurns(t *testing.T) {
 	}
 
 	toolCalls := func(id string) []llm.ToolCall {
-		return []llm.ToolCall{{ID: id, Type: "function", Function: llm.FunctionCall{Name: "fetch_url"}}}
+		return []llm.ToolCall{{ID: id, Type: "function", Function: llm.FunctionCall{Name: "web_fetch"}}}
 	}
 	messages := []threads.Message{
 		{Role: threads.ROLE_USER, Content: "Summarize the news"},

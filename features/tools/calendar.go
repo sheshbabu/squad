@@ -40,7 +40,7 @@ type calendarProperty struct {
 
 func registerCalendarTools() {
 	register("calendar", Tool{
-		Name:        "calendar_events",
+		Name:        "calendar_list_events",
 		Description: "List events from the user's calendar between two dates, with repeating events expanded. Times are in the user's time zone.",
 		Parameters: objectSchema(map[string]any{
 			"from": stringProperty("First day to include, as YYYY-MM-DD."),

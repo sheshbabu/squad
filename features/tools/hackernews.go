@@ -61,7 +61,7 @@ func registerHackerNewsTools() {
 	})
 
 	register("hackernews", Tool{
-		Name:        "hackernews_listing",
+		Name:        "hackernews_list_stories",
 		Description: "List current Hacker News stories: top (front page), new, ask, show or job.",
 		Parameters: objectSchema(map[string]any{
 			"category": enumProperty("Which listing to fetch.", "top", "new", "ask", "show", "job"),
@@ -71,13 +71,13 @@ func registerHackerNewsTools() {
 	})
 
 	register("hackernews", Tool{
-		Name:        "hackernews_comments",
+		Name:        "hackernews_read_comments",
 		Description: "Read the comment thread of a Hacker News story, flattened with indentation for replies. Top-level comments come in Hacker News's ranked order, best first.",
 		Parameters: objectSchema(map[string]any{
-			"itemId":   stringProperty("The story id from a search or listing result."),
+			"storyId":  stringProperty("The story id from a search or listing result."),
 			"maxDepth": integerProperty("How deep to follow replies. Defaults to 3."),
 			"limit":    integerProperty("Maximum comments to return. Defaults to 100."),
-		}, "itemId"),
+		}, "storyId"),
 		Run: runHackerNewsComments,
 	})
 }
@@ -176,7 +176,7 @@ func getHackerNewsHits(ctx context.Context, endpoint string, params url.Values) 
 
 func runHackerNewsComments(ctx context.Context, bot bots.Bot, arguments string) (string, error) {
 	var args struct {
-		ItemID   string `json:"itemId"`
+		StoryID  string `json:"storyId"`
 		MaxDepth int    `json:"maxDepth"`
 		Limit    int    `json:"limit"`
 	}
@@ -188,7 +188,7 @@ func runHackerNewsComments(ctx context.Context, bot bots.Bot, arguments string) 
 	limit := clampLimit(args.Limit, 100, 300)
 
 	var story hackerNewsItem
-	if err := sendJSONRequest(ctx, http.MethodGet, hackerNewsBaseURL+"/items/"+url.PathEscape(args.ItemID), nil, nil, &story); err != nil {
+	if err := sendJSONRequest(ctx, http.MethodGet, hackerNewsBaseURL+"/items/"+url.PathEscape(args.StoryID), nil, nil, &story); err != nil {
 		return "", err
 	}
 
@@ -196,7 +196,7 @@ func runHackerNewsComments(ctx context.Context, bot bots.Bot, arguments string) 
 	var ranked struct {
 		Kids []int `json:"kids"`
 	}
-	if err := sendJSONRequest(ctx, http.MethodGet, hackerNewsFirebaseURL+"/item/"+url.PathEscape(args.ItemID)+".json", nil, nil, &ranked); err == nil {
+	if err := sendJSONRequest(ctx, http.MethodGet, hackerNewsFirebaseURL+"/item/"+url.PathEscape(args.StoryID)+".json", nil, nil, &ranked); err == nil {
 		rankHackerNewsComments(story.Children, ranked.Kids)
 	}
 

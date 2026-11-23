@@ -39,7 +39,7 @@ func registerZenTools() {
 	tagIDsProperty := map[string]any{"type": "array", "items": map[string]any{"type": "integer"}, "description": "Tag ids from zen_list_tags. Writes are only allowed on notes whose tags the token can write to."}
 
 	register("zen", Tool{
-		Name:        "zen_search_notes",
+		Name:        "zen_search",
 		Description: "Search the notes in Zen, the user's notes app, by keywords.",
 		Parameters: objectSchema(map[string]any{
 			"query": stringProperty("Search keywords."),
@@ -48,7 +48,7 @@ func registerZenTools() {
 	})
 
 	register("zen", Tool{
-		Name:        "zen_get_note",
+		Name:        "zen_read_note",
 		Description: "Read a note from Zen in full.",
 		Parameters: objectSchema(map[string]any{
 			"noteId": integerProperty("The note id from a search result."),

@@ -41,7 +41,7 @@ var blankLinesPattern = regexp.MustCompile(`\n{3,}`)
 
 func registerFetchTool() {
 	register("web", Tool{
-		Name:        "fetch_url",
+		Name:        "web_fetch",
 		Description: "Fetch a web page and return its readable text. Use it to read a link someone shares or a search result in full.",
 		Parameters: objectSchema(map[string]any{
 			"url": stringProperty("The full http or https URL."),

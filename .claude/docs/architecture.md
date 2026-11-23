@@ -31,6 +31,13 @@ Any OpenAI-compatible chat completions API. OpenRouter is registered from `OPENR
 ## Scheduled tasks
 The scheduler checks every 30s for due schedules, then creates a new thread with the schedule's prompt and starts a run. `next_run_at` is computed in local time (`TZ`). Missed runs fire once on startup. "Run now" starts a run without moving `next_run_at`.
 
+## Tool names
+- Built-in tools put the verb first: `read_file`, `save_memory`. `web_search` and `web_fetch` keep the names most other apps use.
+- Tools for an outside service start with the service: `reddit_list_posts`, `zen_create_note`. Drop the noun when the service has one kind of thing to search: `reddit_search`.
+- Use the same verb for the same action: `list` for several items, `read` for one, `search` for a keyword query.
+- Arguments are camelCase.
+- Give each tool a label and icon group in `features/threads/toolLabels.js`. A rename needs no migration, since old chats fall back to a generic "Used ..." label with a wrench icon.
+
 ## Environment Variables
 - `DEV_MODE=true` - Serve assets from disk
 - `PORT` - Server port (default: 8080)
