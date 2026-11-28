@@ -4,7 +4,7 @@ import Spinner from '../../commons/components/Spinner.jsx';
 import EmptyState from '../../commons/components/EmptyState.jsx';
 import { openModal } from '../../commons/components/Modal.jsx';
 import BotAvatar from '../../commons/components/BotAvatar.jsx';
-import { BackIcon, RetryIcon, MaximizeIcon, MinimizeIcon, ShieldCheckIcon, ShieldXIcon } from '../../commons/components/Icon.jsx';
+import { BackIcon, RetryIcon, MaximizeIcon, MinimizeIcon, ShieldXIcon } from '../../commons/components/Icon.jsx';
 import { useLayout } from '../../commons/contexts/LayoutContext.jsx';
 import isMobile from '../../commons/utils/isMobile.js';
 import isChatPrivate from './isChatPrivate.js';
@@ -207,19 +207,12 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
   const isWorking = thread !== null && thread.status === "working";
 
   let privacyBadge = null;
-  if (zdrEndpoints !== null) {
+  if (zdrEndpoints !== null && !isChatPrivate(bot, replyEndpoints, messages, zdrEndpoints)) {
     privacyBadge = (
       <span className="chat-view-privacy color-red" title="Replies may come from a provider that stores prompts. Pin a zero data retention provider in the bot's Model settings.">
         <ShieldXIcon />Not Private
       </span>
     );
-    if (isChatPrivate(bot, replyEndpoints, messages, zdrEndpoints)) {
-      privacyBadge = (
-        <span className="chat-view-privacy" title="Every reply in this chat comes from a provider with zero data retention, which doesn't store prompts.">
-          <ShieldCheckIcon />Private
-        </span>
-      );
-    }
   }
 
   let expandButton = null;
