@@ -27,6 +27,14 @@ func GetNextRunAt(schedule Schedule, after time.Time) (time.Time, error) {
 		return time.Time{}, err
 	}
 
+	if schedule.Frequency == FREQUENCY_ONCE {
+		date, err := time.ParseInLocation("2006-01-02", schedule.RunDate, time.Local)
+		if err != nil {
+			return time.Time{}, fmt.Errorf("date must look like 2027-05-01")
+		}
+		return time.Date(date.Year(), date.Month(), date.Day(), hour, minute, 0, 0, time.Local), nil
+	}
+
 	localAfter := after.In(time.Local)
 	for dayOffset := 0; dayOffset <= 7; dayOffset++ {
 		candidate := time.Date(localAfter.Year(), localAfter.Month(), localAfter.Day()+dayOffset, hour, minute, 0, 0, time.Local)
@@ -57,26 +65,30 @@ func runDueSchedules() {
 }
 
 // fireSchedule runs a schedule once even if several runs were missed while the server was down, then moves it forward from now.
+// A one-time schedule turns itself off instead, and stays so its run keeps the link to it.
 func fireSchedule(schedule Schedule) error {
-	now := time.Now()
+	if schedule.Frequency == FREQUENCY_ONCE {
+		_, err := startRun(schedule, schedule.NextRunAt, false)
+		return err
+	}
 
-	nextRunAt, err := GetNextRunAt(schedule, now)
+	nextRunAt, err := GetNextRunAt(schedule, time.Now())
 	if err != nil {
 		return err
 	}
 
-	_, err = startRun(schedule, nextRunAt)
+	_, err = startRun(schedule, nextRunAt, true)
 	return err
 }
 
 // RunNow leaves the next planned run untouched.
 func RunNow(schedule Schedule) (threads.Thread, error) {
-	return startRun(schedule, schedule.NextRunAt)
+	return startRun(schedule, schedule.NextRunAt, schedule.IsEnabled)
 }
 
-func startRun(schedule Schedule, nextRunAt time.Time) (threads.Thread, error) {
+func startRun(schedule Schedule, nextRunAt time.Time, isEnabled bool) (threads.Thread, error) {
 	title := schedule.Name + " · " + time.Now().Format("2 Jan")
-	thread, err := StartScheduleRun(schedule, title, nextRunAt)
+	thread, err := StartScheduleRun(schedule, title, nextRunAt, isEnabled)
 	if err != nil {
 		return thread, err
 	}

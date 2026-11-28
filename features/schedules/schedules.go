@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"squad/commons/utils"
 	"squad/features/threads"
-	"strings"
 	"time"
 )
 
@@ -143,41 +142,11 @@ func decodeSchedule(w http.ResponseWriter, r *http.Request) (Schedule, bool) {
 	}
 	schedule.BotID = botID
 
-	schedule.Name = strings.TrimSpace(schedule.Name)
-	schedule.Prompt = strings.TrimSpace(schedule.Prompt)
-
-	if schedule.Name == "" || schedule.Prompt == "" {
-		utils.SendErrorResponse(w, http.StatusBadRequest, "INVALID_SCHEDULE", "Name and task are required", nil)
-		return schedule, false
-	}
-
-	if schedule.Frequency != FREQUENCY_DAILY && schedule.Frequency != FREQUENCY_WEEKLY {
-		utils.SendErrorResponse(w, http.StatusBadRequest, "INVALID_FREQUENCY", "Frequency must be daily or weekly", nil)
-		return schedule, false
-	}
-
-	if schedule.Frequency == FREQUENCY_DAILY {
-		schedule.Weekdays = []int{}
-	}
-
-	for _, weekday := range schedule.Weekdays {
-		if weekday < 0 || weekday > 6 {
-			utils.SendErrorResponse(w, http.StatusBadRequest, "INVALID_WEEKDAYS", "Invalid weekday", nil)
-			return schedule, false
-		}
-	}
-
-	if schedule.Frequency == FREQUENCY_WEEKLY && len(schedule.Weekdays) == 0 {
-		utils.SendErrorResponse(w, http.StatusBadRequest, "INVALID_WEEKDAYS", "Pick at least one day", nil)
-		return schedule, false
-	}
-
-	nextRunAt, err := GetNextRunAt(schedule, time.Now())
+	prepared, err := PrepareSchedule(schedule, time.Now())
 	if err != nil {
-		utils.SendErrorResponse(w, http.StatusBadRequest, "INVALID_TIME", err.Error(), nil)
+		utils.SendErrorResponse(w, http.StatusBadRequest, "INVALID_SCHEDULE", err.Error(), nil)
 		return schedule, false
 	}
-	schedule.NextRunAt = nextRunAt
 
-	return schedule, true
+	return prepared, true
 }

@@ -49,6 +49,7 @@ func Init() {
 	registerRedditTools()
 	registerZenTools()
 	registerCalendarTools()
+	registerScheduleTools()
 }
 
 func register(group string, tool Tool) {

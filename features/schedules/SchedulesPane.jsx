@@ -162,6 +162,10 @@ function getRunStatus(run) {
 }
 
 function describeTiming(schedule) {
+  if (schedule.frequency === "once") {
+    return `Once on ${new Date(schedule.nextRunAt).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
+  }
+
   let days = "Every day";
   if (schedule.frequency === "weekly") {
     days = schedule.weekdays.map(weekday => WEEKDAY_NAMES[weekday]).join(", ");

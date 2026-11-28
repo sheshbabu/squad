@@ -82,7 +82,7 @@ func buildSystemPrompt(bot bots.Bot, thread threads.Thread, aboutMe string, memo
 	sections = append(sections, fmt.Sprintf("You are %s. The current date and time is %s.", bot.Name, time.Now().Format("Monday, 2 January 2006, 15:04 MST")))
 
 	if thread.ScheduleID != nil {
-		sections = append(sections, "This chat was started automatically by a schedule the user set up, so carry out the first message's task without asking follow-up questions.")
+		sections = append(sections, "This chat was started automatically by a schedule, so carry out the first message's task without asking follow-up questions.")
 	}
 
 	if aboutMe != "" {

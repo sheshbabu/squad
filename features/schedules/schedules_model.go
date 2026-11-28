@@ -12,6 +12,7 @@ import (
 )
 
 const (
+	FREQUENCY_ONCE   = "once"
 	FREQUENCY_DAILY  = "daily"
 	FREQUENCY_WEEKLY = "weekly"
 
@@ -27,6 +28,7 @@ type Schedule struct {
 	Frequency  string     `json:"frequency"`
 	TimeOfDay  string     `json:"timeOfDay"`
 	Weekdays   []int      `json:"weekdays"`
+	RunDate    string     `json:"runDate"`
 	IsEnabled  bool       `json:"isEnabled"`
 	NextRunAt  time.Time  `json:"nextRunAt"`
 	LastRunAt  *time.Time `json:"lastRunAt"`
@@ -34,13 +36,13 @@ type Schedule struct {
 	UpdatedAt  time.Time  `json:"updatedAt"`
 }
 
-const scheduleColumns = "schedule_id, bot_id, name, prompt, frequency, time_of_day, weekdays, is_enabled, next_run_at, last_run_at, created_at, updated_at"
+const scheduleColumns = "schedule_id, bot_id, name, prompt, frequency, time_of_day, weekdays, run_date, is_enabled, next_run_at, last_run_at, created_at, updated_at"
 
 func scanSchedule(row interface{ Scan(...any) error }) (Schedule, error) {
 	var schedule Schedule
 	var weekdays string
 
-	err := row.Scan(&schedule.ScheduleID, &schedule.BotID, &schedule.Name, &schedule.Prompt, &schedule.Frequency, &schedule.TimeOfDay, &weekdays, &schedule.IsEnabled, &schedule.NextRunAt, &schedule.LastRunAt, &schedule.CreatedAt, &schedule.UpdatedAt)
+	err := row.Scan(&schedule.ScheduleID, &schedule.BotID, &schedule.Name, &schedule.Prompt, &schedule.Frequency, &schedule.TimeOfDay, &weekdays, &schedule.RunDate, &schedule.IsEnabled, &schedule.NextRunAt, &schedule.LastRunAt, &schedule.CreatedAt, &schedule.UpdatedAt)
 	if err != nil {
 		return schedule, err
 	}
@@ -92,11 +94,11 @@ func querySchedules(query string, args ...any) ([]Schedule, error) {
 
 func CreateSchedule(schedule Schedule) (Schedule, error) {
 	query := `
-		INSERT INTO schedules (bot_id, name, prompt, frequency, time_of_day, weekdays, is_enabled, next_run_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO schedules (bot_id, name, prompt, frequency, time_of_day, weekdays, run_date, is_enabled, next_run_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 		RETURNING ` + scheduleColumns
 
-	created, err := scanSchedule(sqlite.DB.QueryRow(query, schedule.BotID, schedule.Name, schedule.Prompt, schedule.Frequency, schedule.TimeOfDay, formatWeekdays(schedule.Weekdays), schedule.IsEnabled, formatTimestamp(schedule.NextRunAt)))
+	created, err := scanSchedule(sqlite.DB.QueryRow(query, schedule.BotID, schedule.Name, schedule.Prompt, schedule.Frequency, schedule.TimeOfDay, formatWeekdays(schedule.Weekdays), schedule.RunDate, schedule.IsEnabled, formatTimestamp(schedule.NextRunAt)))
 	if err != nil {
 		return created, fmt.Errorf("error creating schedule: %w", err)
 	}
@@ -107,11 +109,11 @@ func CreateSchedule(schedule Schedule) (Schedule, error) {
 func UpdateSchedule(schedule Schedule) (Schedule, error) {
 	query := `
 		UPDATE schedules
-		SET name = ?, prompt = ?, frequency = ?, time_of_day = ?, weekdays = ?, is_enabled = ?, next_run_at = ?, updated_at = CURRENT_TIMESTAMP
+		SET name = ?, prompt = ?, frequency = ?, time_of_day = ?, weekdays = ?, run_date = ?, is_enabled = ?, next_run_at = ?, updated_at = CURRENT_TIMESTAMP
 		WHERE schedule_id = ? AND bot_id = ?
 		RETURNING ` + scheduleColumns
 
-	updated, err := scanSchedule(sqlite.DB.QueryRow(query, schedule.Name, schedule.Prompt, schedule.Frequency, schedule.TimeOfDay, formatWeekdays(schedule.Weekdays), schedule.IsEnabled, formatTimestamp(schedule.NextRunAt), schedule.ScheduleID, schedule.BotID))
+	updated, err := scanSchedule(sqlite.DB.QueryRow(query, schedule.Name, schedule.Prompt, schedule.Frequency, schedule.TimeOfDay, formatWeekdays(schedule.Weekdays), schedule.RunDate, schedule.IsEnabled, formatTimestamp(schedule.NextRunAt), schedule.ScheduleID, schedule.BotID))
 	if err != nil {
 		return updated, fmt.Errorf("error updating schedule %d: %w", schedule.ScheduleID, utils.NotFoundIfNoRows(err))
 	}
@@ -120,7 +122,7 @@ func UpdateSchedule(schedule Schedule) (Schedule, error) {
 }
 
 // StartScheduleRun creates the thread, queues its run and moves the schedule forward in one transaction, so a crash can't fire it twice.
-func StartScheduleRun(schedule Schedule, title string, nextRunAt time.Time) (threads.Thread, error) {
+func StartScheduleRun(schedule Schedule, title string, nextRunAt time.Time, isEnabled bool) (threads.Thread, error) {
 	tx, err := sqlite.DB.Begin()
 	if err != nil {
 		return threads.Thread{}, fmt.Errorf("error beginning schedule tx: %w", err)
@@ -140,7 +142,7 @@ func StartScheduleRun(schedule Schedule, title string, nextRunAt time.Time) (thr
 		return thread, err
 	}
 
-	if err := MarkScheduleRunTx(tx, schedule.ScheduleID, nextRunAt); err != nil {
+	if err := MarkScheduleRunTx(tx, schedule.ScheduleID, nextRunAt, isEnabled); err != nil {
 		return thread, err
 	}
 
@@ -151,10 +153,10 @@ func StartScheduleRun(schedule Schedule, title string, nextRunAt time.Time) (thr
 	return thread, nil
 }
 
-func MarkScheduleRunTx(tx *sql.Tx, scheduleID int, nextRunAt time.Time) error {
-	query := "UPDATE schedules SET last_run_at = CURRENT_TIMESTAMP, next_run_at = ? WHERE schedule_id = ?"
+func MarkScheduleRunTx(tx *sql.Tx, scheduleID int, nextRunAt time.Time, isEnabled bool) error {
+	query := "UPDATE schedules SET last_run_at = CURRENT_TIMESTAMP, next_run_at = ?, is_enabled = ? WHERE schedule_id = ?"
 
-	_, err := tx.Exec(query, formatTimestamp(nextRunAt), scheduleID)
+	_, err := tx.Exec(query, formatTimestamp(nextRunAt), isEnabled, scheduleID)
 	if err != nil {
 		return fmt.Errorf("error recording schedule %d run: %w", scheduleID, err)
 	}
@@ -169,6 +171,51 @@ func DeleteSchedule(botID, scheduleID int) error {
 	}
 
 	return nil
+}
+
+// PrepareSchedule checks a schedule from the UI or a bot, clears fields its frequency doesn't use and sets its next run.
+func PrepareSchedule(schedule Schedule, now time.Time) (Schedule, error) {
+	schedule.Name = strings.TrimSpace(schedule.Name)
+	schedule.Prompt = strings.TrimSpace(schedule.Prompt)
+
+	if schedule.Name == "" || schedule.Prompt == "" {
+		return schedule, fmt.Errorf("Name and task are required")
+	}
+
+	if schedule.Frequency != FREQUENCY_ONCE && schedule.Frequency != FREQUENCY_DAILY && schedule.Frequency != FREQUENCY_WEEKLY {
+		return schedule, fmt.Errorf("Frequency must be once, daily or weekly")
+	}
+
+	if schedule.Frequency != FREQUENCY_WEEKLY {
+		schedule.Weekdays = []int{}
+	}
+
+	if schedule.Frequency != FREQUENCY_ONCE {
+		schedule.RunDate = ""
+	}
+
+	for _, weekday := range schedule.Weekdays {
+		if weekday < 0 || weekday > 6 {
+			return schedule, fmt.Errorf("Invalid weekday")
+		}
+	}
+
+	if schedule.Frequency == FREQUENCY_WEEKLY && len(schedule.Weekdays) == 0 {
+		return schedule, fmt.Errorf("Pick at least one day")
+	}
+
+	nextRunAt, err := GetNextRunAt(schedule, now)
+	if err != nil {
+		return schedule, err
+	}
+
+	// A finished one-time schedule keeps its past date, so it can still be renamed while it's off.
+	if schedule.Frequency == FREQUENCY_ONCE && schedule.IsEnabled && !nextRunAt.After(now) {
+		return schedule, fmt.Errorf("That time has already passed")
+	}
+
+	schedule.NextRunAt = nextRunAt
+	return schedule, nil
 }
 
 func formatTimestamp(value time.Time) string {

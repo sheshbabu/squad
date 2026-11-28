@@ -9,6 +9,7 @@ const { useState } = React;
 const FREQUENCY_OPTIONS = [
   { value: "daily", label: "Daily" },
   { value: "weekly", label: "Weekly" },
+  { value: "once", label: "Once" },
 ];
 
 const WEEKDAYS = [
@@ -27,6 +28,7 @@ export default function ScheduleForm({ botId, schedule, onSaved, onCancel }) {
   const [frequency, setFrequency] = useState(schedule?.frequency ?? "daily");
   const [timeOfDay, setTimeOfDay] = useState(schedule?.timeOfDay ?? "08:00");
   const [weekdays, setWeekdays] = useState(schedule?.weekdays ?? [1, 2, 3, 4, 5]);
+  const [runDate, setRunDate] = useState(schedule?.runDate || getTodayDate());
   const [isSaving, setIsSaving] = useState(false);
 
   function handleWeekdayChange(weekday) {
@@ -41,7 +43,7 @@ export default function ScheduleForm({ botId, schedule, onSaved, onCancel }) {
   function handleSaveClick() {
     setIsSaving(true);
 
-    const payload = { name, prompt, frequency, timeOfDay, weekdays, isEnabled: schedule?.isEnabled ?? true };
+    const payload = { name, prompt, frequency, timeOfDay, weekdays, runDate, isEnabled: schedule?.isEnabled ?? true };
     let promise;
     if (schedule === null) {
       promise = ApiClient.createSchedule(botId, payload);
@@ -72,6 +74,11 @@ export default function ScheduleForm({ botId, schedule, onSaved, onCancel }) {
     weekdaysElement = <div className="schedules-pane-weekdays">{checkboxes}</div>;
   }
 
+  let dateElement = null;
+  if (frequency === "once") {
+    dateElement = <input type="date" className="schedules-pane-time" value={runDate} onChange={event => setRunDate(event.target.value)} />;
+  }
+
   return (
     <div className="schedules-pane is-form">
       <Input id="schedule-name" label="Name" placeholder="Morning briefing" value={name} onChange={event => setName(event.target.value)} />
@@ -81,6 +88,7 @@ export default function ScheduleForm({ botId, schedule, onSaved, onCancel }) {
         <label>When</label>
         <div className="schedules-pane-when">
           <SegmentedControl options={FREQUENCY_OPTIONS} value={frequency} onChange={setFrequency} />
+          {dateElement}
           <input type="time" className="schedules-pane-time" value={timeOfDay} onChange={event => setTimeOfDay(event.target.value)} />
         </div>
         {weekdaysElement}
@@ -92,4 +100,11 @@ export default function ScheduleForm({ botId, schedule, onSaved, onCancel }) {
       </div>
     </div>
   );
+}
+
+function getTodayDate() {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${today.getFullYear()}-${month}-${day}`;
 }

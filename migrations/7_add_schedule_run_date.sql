@@ -1,0 +1,1 @@
+ALTER TABLE schedules ADD COLUMN run_date TEXT NOT NULL DEFAULT '';
