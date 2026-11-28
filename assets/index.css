@@ -381,6 +381,7 @@ svg.lucide {
     --palette-text-hover: var(--palette-red-text-hover);
     --palette-bg: var(--palette-red-bg);
     --palette-bg-hover: var(--palette-red-bg-hover);
+    --palette-icon: var(--red-500);
 }
 
 .color-orange {
@@ -388,6 +389,7 @@ svg.lucide {
     --palette-text-hover: var(--palette-orange-text-hover);
     --palette-bg: var(--palette-orange-bg);
     --palette-bg-hover: var(--palette-orange-bg-hover);
+    --palette-icon: var(--orange-500);
 }
 
 .color-yellow {
@@ -395,6 +397,7 @@ svg.lucide {
     --palette-text-hover: var(--palette-yellow-text-hover);
     --palette-bg: var(--palette-yellow-bg);
     --palette-bg-hover: var(--palette-yellow-bg-hover);
+    --palette-icon: var(--yellow-500);
 }
 
 .color-green {
@@ -402,6 +405,7 @@ svg.lucide {
     --palette-text-hover: var(--palette-green-text-hover);
     --palette-bg: var(--palette-green-bg);
     --palette-bg-hover: var(--palette-green-bg-hover);
+    --palette-icon: var(--green-500);
 }
 
 .color-teal {
@@ -409,6 +413,7 @@ svg.lucide {
     --palette-text-hover: var(--palette-teal-text-hover);
     --palette-bg: var(--palette-teal-bg);
     --palette-bg-hover: var(--palette-teal-bg-hover);
+    --palette-icon: var(--teal-500);
 }
 
 .color-blue {
@@ -416,6 +421,7 @@ svg.lucide {
     --palette-text-hover: var(--palette-blue-text-hover);
     --palette-bg: var(--palette-blue-bg);
     --palette-bg-hover: var(--palette-blue-bg-hover);
+    --palette-icon: var(--blue-500);
 }
 
 .color-purple {
@@ -423,6 +429,7 @@ svg.lucide {
     --palette-text-hover: var(--palette-purple-text-hover);
     --palette-bg: var(--palette-purple-bg);
     --palette-bg-hover: var(--palette-purple-bg-hover);
+    --palette-icon: var(--purple-500);
 }
 
 .color-pink {
@@ -430,4 +437,5 @@ svg.lucide {
     --palette-text-hover: var(--palette-pink-text-hover);
     --palette-bg: var(--palette-pink-bg);
     --palette-bg-hover: var(--palette-pink-bg-hover);
+    --palette-icon: var(--pink-500);
 }
