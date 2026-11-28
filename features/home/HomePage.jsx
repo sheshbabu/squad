@@ -17,7 +17,7 @@ export default function HomePage() {
 
   useEffect(() => {
     if (bots.length > 0) {
-      navigateTo(`/bots/${bots[0].botId}`, false, true);
+      navigateTo("/inbox", false, true);
     }
   }, [bots]);
 

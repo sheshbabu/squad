@@ -189,6 +189,7 @@
             .sidebar-button {
                 padding: 2px var(--spacing-2);
 
+                &.inbox,
                 &.search,
                 &.settings {
                     display: none;

@@ -1,7 +1,7 @@
 import Link from './Link.jsx';
 import SearchMenu from "../../features/search/SearchMenu.jsx";
 import { openModal } from "./Modal.jsx";
-import { BotIcon, SearchIcon, NewIcon } from "./Icon.jsx";
+import { BotIcon, InboxIcon, SearchIcon, NewIcon } from "./Icon.jsx";
 import { useLayout } from "../contexts/LayoutContext.jsx";
 import "./MobileNavbar.css";
 
@@ -25,6 +25,10 @@ export default function MobileNavbar({ currentBotId }) {
   return (
     <div className="mobile-navbar">
       <div className="mobile-navbar-bar">
+        <Link className="mobile-navbar-button" to="/inbox">
+          <InboxIcon />
+          Inbox
+        </Link>
         <div className="mobile-navbar-button" onClick={toggleSidebar}>
           <BotIcon />
           Bots
