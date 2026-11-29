@@ -144,8 +144,8 @@
         cursor: pointer;
 
         svg {
-            width: var(--icon-sm);
-            height: var(--icon-sm);
+            width: var(--icon-md);
+            height: var(--icon-md);
             color: var(--neutral-400);
             transition: color var(--transition-fast);
         }
