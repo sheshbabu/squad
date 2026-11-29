@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-const clearedToolResult = "[Result hidden to save space. This does not mean the tool failed. Run the tool again to see it.]"
+const clearedToolResult = "[Result from an earlier turn, hidden to save space. You saw it in full when the tool ran.]"
 
 func buildRequest(bot bots.Bot, thread threads.Thread, messages []threads.Message) (llm.Request, error) {
 	memoryList, err := memories.GetMemories(bot.BotID)
