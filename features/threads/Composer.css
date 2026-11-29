@@ -104,7 +104,8 @@
         border-radius: 12px;
 
         &.is-image {
-            width: 48px;
+            width: 72px;
+            height: 72px;
             padding: 0;
         }
 
