@@ -11,7 +11,7 @@ import (
 func registerMemoryTools() {
 	register("memory", Tool{
 		Name:        "save_memory",
-		Description: "Save a fact worth remembering across all future conversations with this bot, such as a preference, a decision or a detail about someone. Saved memories appear in your instructions with their ids.",
+		Description: "Save facts about the user and the world. If the user gives a standing rule about how you work, don't save it as a memory. Suggest they add it to your instructions. Saved memories are listed below your instructions with their ids.",
 		Parameters: objectSchema(map[string]any{
 			"content": stringProperty("The fact to remember, written as one self-contained sentence."),
 		}, "content"),
