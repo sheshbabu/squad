@@ -15,11 +15,6 @@
             border-radius: var(--radius-2);
             background-color: var(--neutral-100);
         }
-
-        .message-item-text {
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
     }
 
     .message-item-attachments {

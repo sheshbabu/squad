@@ -61,7 +61,7 @@ function UserMessage({ message }) {
 
   let contentElement = null;
   if (message.content !== "") {
-    contentElement = <div className="message-item-text">{message.content}</div>;
+    contentElement = <Markdown text={message.content} />;
   }
 
   return (
