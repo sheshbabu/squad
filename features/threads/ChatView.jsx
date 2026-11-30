@@ -15,6 +15,7 @@ import useIsOnline from '../../commons/utils/useIsOnline.js';
 import { MessageItem, ToolActivity } from './MessageItem.jsx';
 import Composer from './Composer.jsx';
 import SelectionMenu from './SelectionMenu.jsx';
+import TableOfContents from './TableOfContents.jsx';
 import ThreadMenu from './ThreadMenu.jsx';
 import RenameThreadModal from './RenameThreadModal.jsx';
 import ThreadDetailsModal from './ThreadDetailsModal.jsx';
@@ -340,6 +341,7 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
         </div>
       </div>
 
+      <TableOfContents messages={messages} scrollRef={scrollRef} />
       <SelectionMenu containerRef={scrollRef} onQuote={handleQuote} />
       <Composer botId={bot.botId} quote={quote} inputModalities={inputModalities} isNewChat={threadId === undefined} isWorking={isWorking} isDisabled={!isOnline} onSend={handleSend} onStop={handleStop} />
     </div>

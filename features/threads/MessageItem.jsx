@@ -65,7 +65,7 @@ function UserMessage({ message }) {
   }
 
   return (
-    <div className="message-item is-user">
+    <div className="message-item is-user" data-message-id={message.messageId}>
       <div className="message-item-bubble">
         {contentElement}
         {attachmentsElement}
