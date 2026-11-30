@@ -43,7 +43,6 @@ export default function TableOfContents({ messages, scrollRef }) {
     const messageId = String(message.messageId);
     const isVisible = visibleMessageIds.includes(messageId);
 
-    // Staggers the reveal for the first few rows only, so long lists don't take ages to appear.
     const revealStep = Math.min(index, 4);
     return (
       <div key={messageId} className={`toc-item ${isVisible ? "is-visible" : ""}`} style={{ "--toc-reveal-step": revealStep }} onClick={() => handleItemClick(messageId)}>

@@ -243,6 +243,10 @@ function retryThread(threadId) {
   return request('POST', `/api/threads/${threadId}/retry/`);
 }
 
+function askSideQuestion(threadId, payload) {
+  return request('POST', `/api/threads/${threadId}/side-question/`, payload);
+}
+
 function cancelThread(threadId) {
   return request('POST', `/api/threads/${threadId}/cancel/`);
 }
@@ -318,6 +322,7 @@ export default {
   getEarlierMessages,
   sendMessage,
   retryThread,
+  askSideQuestion,
   cancelThread,
   markThreadRead,
   renameThread,

@@ -147,6 +147,7 @@ func newRouter() *http.ServeMux {
 	addSessionRoute(mux, "POST /api/threads/{threadId}/messages/", threads.HandleSendMessage)
 	addSessionRoute(mux, "POST /api/threads/{threadId}/retry/", threads.HandleRetryThread)
 	addSessionRoute(mux, "POST /api/threads/{threadId}/cancel/", threads.HandleCancelThread)
+	addSessionRoute(mux, "POST /api/threads/{threadId}/side-question/", agent.HandleAskSideQuestion)
 	addSessionRoute(mux, "POST /api/threads/{threadId}/read/", threads.HandleMarkThreadRead)
 	addSessionRoute(mux, "GET /api/threads/{threadId}/events/", threads.HandleThreadEvents)
 

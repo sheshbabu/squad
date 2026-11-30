@@ -16,6 +16,7 @@ import { MessageItem, ToolActivity } from './MessageItem.jsx';
 import Composer from './Composer.jsx';
 import SelectionMenu from './SelectionMenu.jsx';
 import TableOfContents from './TableOfContents.jsx';
+import SideQuestionPanel from './SideQuestionPanel.jsx';
 import ThreadMenu from './ThreadMenu.jsx';
 import RenameThreadModal from './RenameThreadModal.jsx';
 import ThreadDetailsModal from './ThreadDetailsModal.jsx';
@@ -38,6 +39,7 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
   const [zdrEndpoints, setZDREndpoints] = useState(null);
   const [inputModalities, setInputModalities] = useState(null);
   const [quote, setQuote] = useState(null);
+  const [sideQuestion, setSideQuestion] = useState(null);
   const isOnline = useIsOnline();
 
   const scrollRef = useRef(null);
@@ -174,9 +176,16 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
       });
   }
 
-  // A new object each time, so quoting the same text twice still reaches the composer.
   function handleQuote(text) {
     setQuote({ text });
+  }
+
+  function handleSideQuestion(text, messageId) {
+    setSideQuestion({ text, messageId });
+  }
+
+  function handleSideQuestionClose() {
+    setSideQuestion(null);
   }
 
   function handleStop() {
@@ -322,28 +331,37 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
     );
   }
 
+  let tableOfContents = null;
+  if (isChatExpanded && sideQuestion === null) {
+    tableOfContents = <TableOfContents messages={messages} scrollRef={scrollRef} />;
+  }
+
   return (
     <div className="chat-view">
-      <div className="chat-view-header">
-        <Button variant="ghost" className="chat-view-back" onClick={handleBackClick}><BackIcon /></Button>
-        <div className="chat-view-heading">{heading}</div>
-        {privacyBadge}
-        {expandButton}
-      </div>
-
-      <div className="chat-view-messages" ref={scrollRef} onScroll={handleScroll}>
-        <div className="chat-view-column">
-          {loadEarlierButton}
-          {emptyState}
-          {messageItems}
-          {progressElement}
-          {errorElement}
+      <div className="chat-view-main">
+        <div className="chat-view-header">
+          <Button variant="ghost" className="chat-view-back" onClick={handleBackClick}><BackIcon /></Button>
+          <div className="chat-view-heading">{heading}</div>
+          {privacyBadge}
+          {expandButton}
         </div>
+
+        <div className="chat-view-messages" ref={scrollRef} onScroll={handleScroll}>
+          <div className="chat-view-column">
+            {loadEarlierButton}
+            {emptyState}
+            {messageItems}
+            {progressElement}
+            {errorElement}
+          </div>
+        </div>
+
+        {tableOfContents}
+        <SelectionMenu containerRef={scrollRef} onQuote={handleQuote} onSideQuestion={handleSideQuestion} />
+        <Composer botId={bot.botId} quote={quote} inputModalities={inputModalities} isNewChat={threadId === undefined} isWorking={isWorking} isDisabled={!isOnline} onSend={handleSend} onStop={handleStop} />
       </div>
 
-      <TableOfContents messages={messages} scrollRef={scrollRef} />
-      <SelectionMenu containerRef={scrollRef} onQuote={handleQuote} />
-      <Composer botId={bot.botId} quote={quote} inputModalities={inputModalities} isNewChat={threadId === undefined} isWorking={isWorking} isDisabled={!isOnline} onSend={handleSend} onStop={handleStop} />
+      <SideQuestionPanel threadId={threadId} sideQuestion={sideQuestion} onClose={handleSideQuestionClose} />
     </div>
   );
 }

@@ -87,7 +87,7 @@ function AssistantMessage({ message }) {
   }
 
   return (
-    <div className="message-item is-assistant">
+    <div className="message-item is-assistant" data-message-id={message.messageId}>
       {contentElement}
       {stoppedElement}
       <MessageActions content={message.content} createdAt={message.createdAt} />

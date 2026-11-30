@@ -3,7 +3,8 @@
 
     position: absolute;
     left: var(--spacing-1);
-    top: 80px;
+    top: 50%;
+    translate: 0 -50%;
     display: flex;
     flex-direction: column;
     gap: 0;

@@ -31,5 +31,10 @@
             height: var(--icon-sm);
             fill: var(--neutral-500);
         }
+
+        svg.lucide {
+            width: var(--icon-sm);
+            height: var(--icon-sm);
+        }
     }
 }

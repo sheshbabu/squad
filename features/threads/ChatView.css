@@ -1,9 +1,15 @@
 .chat-view {
-    position: relative;
     display: flex;
-    flex-direction: column;
     flex: 1;
     min-height: 0;
+
+    .chat-view-main {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+    }
 
     &.is-loading {
         align-items: center;
@@ -15,6 +21,10 @@
         align-items: center;
         gap: var(--spacing-2);
         padding: 18px var(--spacing-6);
+
+        .is-chat-expanded & {
+            padding: 18px max(var(--spacing-6), calc((100% - var(--detail-max-width)) / 2));
+        }
 
         .chat-view-back {
             display: none;

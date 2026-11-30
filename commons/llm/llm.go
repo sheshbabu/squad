@@ -74,6 +74,7 @@ type Request struct {
 	User            string
 	Messages        []Message
 	Tools           []Tool
+	ToolChoice      string
 }
 
 type Response struct {
@@ -180,6 +181,10 @@ func (g Gateway) buildBody(request Request, isStream bool) map[string]any {
 
 	if len(request.Tools) > 0 {
 		body["tools"] = request.Tools
+	}
+
+	if request.ToolChoice != "" {
+		body["tool_choice"] = request.ToolChoice
 	}
 
 	if request.User != "" {
