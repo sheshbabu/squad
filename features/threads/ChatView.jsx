@@ -14,6 +14,7 @@ import navigateTo from '../../commons/utils/navigateTo.js';
 import useIsOnline from '../../commons/utils/useIsOnline.js';
 import { MessageItem, ToolActivity } from './MessageItem.jsx';
 import Composer from './Composer.jsx';
+import SelectionMenu from './SelectionMenu.jsx';
 import ThreadMenu from './ThreadMenu.jsx';
 import RenameThreadModal from './RenameThreadModal.jsx';
 import ThreadDetailsModal from './ThreadDetailsModal.jsx';
@@ -35,6 +36,7 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
   const [replyEndpoints, setReplyEndpoints] = useState([]);
   const [zdrEndpoints, setZDREndpoints] = useState(null);
   const [inputModalities, setInputModalities] = useState(null);
+  const [quote, setQuote] = useState(null);
   const isOnline = useIsOnline();
 
   const scrollRef = useRef(null);
@@ -169,6 +171,11 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
         setMessages(previous => mergeMessages(previous, [message]));
         setThread(previous => ({ ...previous, status: "working", errorMessage: "" }));
       });
+  }
+
+  // A new object each time, so quoting the same text twice still reaches the composer.
+  function handleQuote(text) {
+    setQuote({ text });
   }
 
   function handleStop() {
@@ -333,7 +340,8 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
         </div>
       </div>
 
-      <Composer botId={bot.botId} inputModalities={inputModalities} isNewChat={threadId === undefined} isWorking={isWorking} isDisabled={!isOnline} onSend={handleSend} onStop={handleStop} />
+      <SelectionMenu containerRef={scrollRef} onQuote={handleQuote} />
+      <Composer botId={bot.botId} quote={quote} inputModalities={inputModalities} isNewChat={threadId === undefined} isWorking={isWorking} isDisabled={!isOnline} onSend={handleSend} onStop={handleStop} />
     </div>
   );
 }

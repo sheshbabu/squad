@@ -1,0 +1,35 @@
+.selection-menu {
+    position: fixed;
+    z-index: var(--z-popover);
+    display: flex;
+    padding: var(--spacing-1);
+    border: 1px solid var(--neutral-200);
+    border-radius: var(--radius-2);
+    background-color: var(--bg-primary);
+    box-shadow: var(--shadow-3);
+    transform: translate(-50%, calc(-100% - var(--spacing-2)));
+
+    .selection-menu-button {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-1);
+        padding: var(--spacing-1) var(--spacing-2);
+        border: none;
+        border-radius: var(--radius-1);
+        background: none;
+        color: var(--text-primary);
+        font: var(--sm);
+        font-weight: 500;
+        cursor: pointer;
+
+        &:hover {
+            background-color: var(--neutral-100);
+        }
+
+        svg.material-icon {
+            width: var(--icon-sm);
+            height: var(--icon-sm);
+            fill: var(--neutral-500);
+        }
+    }
+}

@@ -13,7 +13,7 @@ const ACCEPTED_TYPES_BY_MODALITY = {
   file: ["application/pdf"],
 };
 
-export default function Composer({ botId, inputModalities, isNewChat, isWorking, isDisabled, onSend, onStop }) {
+export default function Composer({ botId, quote, inputModalities, isNewChat, isWorking, isDisabled, onSend, onStop }) {
   const [content, setContent] = useState("");
   const [attachments, setAttachments] = useState([]);
   const [isSending, setIsSending] = useState(false);
@@ -42,6 +42,21 @@ export default function Composer({ botId, inputModalities, isNewChat, isWorking,
       focusInput();
     }
   }, []);
+
+  useEffect(() => {
+    if (quote === null) {
+      return;
+    }
+
+    const quotedText = quote.text.split("\n").map(line => `> ${line}`).join("\n");
+    setContent(previous => {
+      if (previous.trim() === "") {
+        return `${quotedText}\n\n`;
+      }
+      return `${previous.trimEnd()}\n\n${quotedText}\n\n`;
+    });
+    textareaRef.current.focus();
+  }, [quote]);
 
   useEffect(() => {
     if (wasWorkingRef.current && !isWorking) {
