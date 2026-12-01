@@ -8,6 +8,8 @@ export default function ThreadsList({ threads, selectedThreadId, basePath, empty
   }
 
   const items = threads.map(thread => {
+    const updatedAt = new Date(thread.updatedAt);
+
     let unreadDot = null;
     if (thread.isUnread) {
       unreadDot = <span className="threads-list-unread" title="Unread" />;
@@ -26,7 +28,7 @@ export default function ThreadsList({ threads, selectedThreadId, basePath, empty
         </div>
         <div className="threads-list-subtext">
           {renderLabel(thread, bots)}
-          <span className="threads-list-time">{formatDate(new Date(thread.updatedAt))}</span>
+          <span className="threads-list-time" title={updatedAt.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}>{formatDate(updatedAt)}</span>
         </div>
       </Link>
     );

@@ -11,8 +11,10 @@ import BotPage from './features/bots/BotPage.jsx';
 import InboxPage from './features/inbox/InboxPage.jsx';
 import SearchMenu from './features/search/SearchMenu.jsx';
 import ThemePreferences from './commons/preferences/ThemePreferences.js';
+import Tooltip from './commons/components/Tooltip.js';
 
 ThemePreferences.applyTheme();
+Tooltip.init();
 
 document.addEventListener("keydown", event => {
   if ((event.metaKey || event.ctrlKey) && event.key === "k") {

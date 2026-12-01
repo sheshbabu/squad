@@ -7,20 +7,24 @@ export default function FilesList({ botId, files, selectedFileName }) {
     return <div className="files-list is-empty">No files yet</div>;
   }
 
-  const items = files.map(file => (
-    <Link
-      key={file.name}
-      className="files-list-item"
-      activeClassName="is-active"
-      isActive={file.name === selectedFileName}
-      to={`/bots/${botId}/files/${encodeURIComponent(file.name)}`}>
-      <div className="files-list-name">{file.title || file.name}</div>
-      <div className="files-list-subtext">
-        <span className="files-list-filename">{file.name}</span>
-        <span>{formatDate(new Date(file.updatedAt))}</span>
-      </div>
-    </Link>
-  ));
+  const items = files.map(file => {
+    const updatedAt = new Date(file.updatedAt);
+
+    return (
+      <Link
+        key={file.name}
+        className="files-list-item"
+        activeClassName="is-active"
+        isActive={file.name === selectedFileName}
+        to={`/bots/${botId}/files/${encodeURIComponent(file.name)}`}>
+        <div className="files-list-name">{file.title || file.name}</div>
+        <div className="files-list-subtext">
+          <span className="files-list-filename">{file.name}</span>
+          <span title={updatedAt.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}>{formatDate(updatedAt)}</span>
+        </div>
+      </Link>
+    );
+  });
 
   return <div className="files-list">{items}</div>;
 }

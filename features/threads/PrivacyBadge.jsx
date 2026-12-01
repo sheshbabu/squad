@@ -17,7 +17,7 @@ export default function PrivacyBadge({ bot, replyEndpoints, messages }) {
   }
 
   return (
-    <span className="privacy-badge color-red" title="Replies may come from a provider that stores prompts. Pin a zero data retention provider in the bot's Model settings.">
+    <span className="privacy-badge color-red" title="The AI company may keep a copy of this chat">
       <ShieldXIcon />Not Private
     </span>
   );

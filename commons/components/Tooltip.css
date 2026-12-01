@@ -1,0 +1,36 @@
+.tooltip {
+    position: fixed;
+    z-index: var(--z-popover);
+    max-width: 300px;
+    padding: 2px var(--spacing-2);
+    border-radius: var(--radius-1);
+    background-color: var(--neutral-800);
+    color: var(--neutral-50);
+    font: var(--xs);
+    overflow-wrap: break-word;
+    box-shadow: var(--shadow-4);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--transition-fast) ease-in-out, transform var(--transition-fast) ease-in-out;
+
+    &.top {
+        transform: translateY(4px);
+    }
+
+    &.bottom {
+        transform: translateY(-4px);
+    }
+
+    &.left {
+        transform: translateX(4px);
+    }
+
+    &.right {
+        transform: translateX(-4px);
+    }
+
+    &.is-visible {
+        opacity: 1;
+        transform: translate(0);
+    }
+}
