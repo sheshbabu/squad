@@ -57,12 +57,8 @@
         }
     }
 
-    .composer {
+    .side-question-panel-input {
         padding: var(--spacing-3) var(--spacing-6) var(--spacing-6);
-
-        .composer-input {
-            padding-left: var(--spacing-2);
-        }
     }
 }
 

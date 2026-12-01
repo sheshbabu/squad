@@ -1,23 +1,25 @@
-import { SendIcon, StopIcon, PlusIcon, CloseIcon, FileIcon } from '../../commons/components/Icon.jsx';
+import { StopIcon, PlusIcon, CloseIcon, FileIcon } from '../../commons/components/Icon.jsx';
 import Spinner from '../../commons/components/Spinner.jsx';
 import showToast from '../../commons/components/Toast.jsx';
 import ApiClient from '../../commons/http/ApiClient.js';
 import isMobile from '../../commons/utils/isMobile.js';
 import { isModalOpen } from '../../commons/components/Modal.jsx';
+import { ChatInput, ChatInputButton } from './ChatInput.jsx';
 import './Composer.css';
 
-const { useState, useRef, useEffect, useLayoutEffect } = React;
+const { useState, useRef, useEffect } = React;
 
 const ACCEPTED_TYPES_BY_MODALITY = {
   image: ["image/png", "image/jpeg", "image/webp", "image/gif"],
   file: ["application/pdf"],
 };
 
-export default function Composer({ botId, quote, inputModalities, isNewChat, isWorking, isDisabled, onSend, onStop }) {
+export default function Composer({ bot, quote, isNewChat, isWorking, isDisabled, onSend, onStop }) {
   const [content, setContent] = useState("");
   const [attachments, setAttachments] = useState([]);
   const [isSending, setIsSending] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [inputModalities, setInputModalities] = useState(null);
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
   const wasWorkingRef = useRef(isWorking);
@@ -31,11 +33,14 @@ export default function Composer({ botId, quote, inputModalities, isNewChat, isW
   const acceptedTypes = supportedModalities.flatMap(modality => ACCEPTED_TYPES_BY_MODALITY[modality]);
   const canAttach = acceptedTypes.length > 0;
 
-  useLayoutEffect(() => {
-    const textarea = textareaRef.current;
-    textarea.style.height = "auto";
-    textarea.style.height = `${textarea.scrollHeight}px`;
-  }, [content]);
+  useEffect(() => {
+    ApiClient.getModels(bot.gateway).then(models => {
+      const model = models.find(item => item.modelId === bot.model);
+      if (model !== undefined) {
+        setInputModalities(model.inputModalities);
+      }
+    });
+  }, [bot.gateway, bot.model]);
 
   useEffect(() => {
     if (isNewChat) {
@@ -115,7 +120,7 @@ export default function Composer({ botId, quote, inputModalities, isNewChat, isW
       window.removeEventListener("dragover", handleDragOver);
       window.removeEventListener("drop", handleDrop);
     };
-  }, [botId, acceptedTypes.join(",")]);
+  }, [bot.botId, acceptedTypes.join(",")]);
 
   const isUploading = attachments.some(attachment => attachment.attachmentId === null);
   const hasInput = content.trim() !== "" || attachments.length > 0;
@@ -134,18 +139,6 @@ export default function Composer({ botId, quote, inputModalities, isNewChat, isW
     }
 
     textareaRef.current.focus();
-  }
-
-  function handleContentChange(event) {
-    setContent(event.target.value);
-  }
-
-  // On phones Enter adds a new line, since there is no Shift key to hold.
-  function handleKeyDown(event) {
-    if (event.key === "Enter" && !event.shiftKey && !isMobile()) {
-      event.preventDefault();
-      handleSendClick();
-    }
   }
 
   function handleSendClick() {
@@ -188,7 +181,7 @@ export default function Composer({ botId, quote, inputModalities, isNewChat, isW
     nextAttachmentKeyRef.current += 1;
     setAttachments(previous => [...previous, { key, filename: file.name, mimeType: file.type, attachmentId: null }]);
 
-    ApiClient.uploadAttachment(botId, file)
+    ApiClient.uploadAttachment(bot.botId, file)
       .then(uploaded => {
         setAttachments(previous => previous.map(attachment => {
           if (attachment.key !== key) {
@@ -244,15 +237,17 @@ export default function Composer({ botId, quote, inputModalities, isNewChat, isW
     dropOverlay = <div className="composer-drop-overlay"><div className="composer-drop-overlay-label">Drop files here</div></div>;
   }
 
-  let actionButton = <button type="button" className="composer-button is-primary" onClick={handleSendClick} disabled={!canSend} title="Send"><SendIcon /></button>;
+  let stopButton = undefined;
   if (isWorking) {
-    actionButton = <button type="button" className="composer-button is-primary" onClick={onStop} disabled={isDisabled} title="Stop"><StopIcon /></button>;
+    stopButton = <ChatInputButton isPrimary isDisabled={isDisabled} onClick={onStop} title="Stop"><StopIcon /></ChatInputButton>;
   }
 
   let attachTitle = "Attach files";
   if (!canAttach) {
     attachTitle = "This model only reads text";
   }
+
+  const attachButton = <ChatInputButton isDisabled={isDisabled || !canAttach} onClick={handleAttachClick} title={attachTitle}><PlusIcon /></ChatInputButton>;
 
   let placeholder = "Message";
   if (isDisabled) {
@@ -262,23 +257,18 @@ export default function Composer({ botId, quote, inputModalities, isNewChat, isW
   return (
     <div className="composer">
       {dropOverlay}
-      <div className="composer-box">
-        {attachmentsElement}
-        <div className="composer-row">
-          <button type="button" className="composer-button" onClick={handleAttachClick} disabled={isDisabled || !canAttach} title={attachTitle}><PlusIcon /></button>
-          <input type="file" ref={fileInputRef} className="composer-file-input" accept={acceptedTypes.join(",")} multiple onChange={handleFilesSelected} />
-          <textarea
-            ref={textareaRef}
-            className="composer-input"
-            placeholder={placeholder}
-            value={content}
-            rows={1}
-            disabled={isDisabled}
-            onChange={handleContentChange}
-            onKeyDown={handleKeyDown} />
-          {actionButton}
-        </div>
-      </div>
+      <input type="file" ref={fileInputRef} className="composer-file-input" accept={acceptedTypes.join(",")} multiple onChange={handleFilesSelected} />
+      <ChatInput
+        inputRef={textareaRef}
+        value={content}
+        placeholder={placeholder}
+        isDisabled={isDisabled}
+        canSend={canSend}
+        top={attachmentsElement}
+        leading={attachButton}
+        action={stopButton}
+        onChange={setContent}
+        onSend={handleSendClick} />
     </div>
   );
 }

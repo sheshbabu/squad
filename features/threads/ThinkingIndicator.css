@@ -1,0 +1,27 @@
+.thinking-indicator {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    font: var(--sm);
+    color: var(--text-secondary);
+
+    .thinking-indicator-text {
+        background: linear-gradient(90deg, var(--text-secondary) 40%, var(--text-primary) 50%, var(--text-secondary) 60%);
+        background-size: 250% 100%;
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        animation: thinking-indicator-shimmer 3s linear infinite;
+    }
+}
+
+@keyframes thinking-indicator-shimmer {
+    /* The band starts and ends fully off the text, so the loop restarts on plain text without a jump. */
+    from {
+        background-position: 150% 0;
+    }
+
+    to {
+        background-position: -50% 0;
+    }
+}

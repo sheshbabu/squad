@@ -4,10 +4,9 @@ import Spinner from '../../commons/components/Spinner.jsx';
 import EmptyState from '../../commons/components/EmptyState.jsx';
 import { openModal } from '../../commons/components/Modal.jsx';
 import BotAvatar from '../../commons/components/BotAvatar.jsx';
-import { BackIcon, RetryIcon, MaximizeIcon, MinimizeIcon, ShieldXIcon } from '../../commons/components/Icon.jsx';
+import { BackIcon, RetryIcon, MaximizeIcon, MinimizeIcon } from '../../commons/components/Icon.jsx';
 import { useLayout } from '../../commons/contexts/LayoutContext.jsx';
 import isMobile from '../../commons/utils/isMobile.js';
-import isChatPrivate from './isChatPrivate.js';
 import { getRunningLabel } from './toolLabels.js';
 import ApiClient from '../../commons/http/ApiClient.js';
 import navigateTo from '../../commons/utils/navigateTo.js';
@@ -17,11 +16,14 @@ import Composer from './Composer.jsx';
 import SelectionMenu from './SelectionMenu.jsx';
 import TableOfContents from './TableOfContents.jsx';
 import SideQuestionPanel from './SideQuestionPanel.jsx';
+import ThinkingIndicator from './ThinkingIndicator.jsx';
 import ThreadMenu from './ThreadMenu.jsx';
 import RenameThreadModal from './RenameThreadModal.jsx';
 import ThreadDetailsModal from './ThreadDetailsModal.jsx';
 import DeleteThreadModal from './DeleteThreadModal.jsx';
 import mergeMessages from './mergeMessages.js';
+import { buildChatItems, getToolResultsById } from './buildChatItems.js';
+import PrivacyBadge from './PrivacyBadge.jsx';
 import useThreadStream from './useThreadStream.js';
 import './ChatView.css';
 
@@ -36,8 +38,6 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
   const [isLoading, setIsLoading] = useState(threadId !== undefined);
   const [isLoadingEarlier, setIsLoadingEarlier] = useState(false);
   const [replyEndpoints, setReplyEndpoints] = useState([]);
-  const [zdrEndpoints, setZDREndpoints] = useState(null);
-  const [inputModalities, setInputModalities] = useState(null);
   const [quote, setQuote] = useState(null);
   const [sideQuestion, setSideQuestion] = useState(null);
   const isOnline = useIsOnline();
@@ -75,19 +75,6 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
       loadLatestTurns();
     }
   }, [threadId]);
-
-  useEffect(() => {
-    ApiClient.getZDREndpoints(bot.gateway).then(setZDREndpoints);
-  }, [bot.gateway]);
-
-  useEffect(() => {
-    ApiClient.getModels(bot.gateway).then(models => {
-      const model = models.find(item => item.modelId === bot.model);
-      if (model !== undefined) {
-        setInputModalities(model.inputModalities);
-      }
-    });
-  }, [bot.gateway, bot.model]);
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -223,15 +210,6 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
 
   const isWorking = thread !== null && thread.status === "working";
 
-  let privacyBadge = null;
-  if (zdrEndpoints !== null && !isChatPrivate(bot, replyEndpoints, messages, zdrEndpoints)) {
-    privacyBadge = (
-      <span className="chat-view-privacy color-red" title="Replies may come from a provider that stores prompts. Pin a zero data retention provider in the bot's Model settings.">
-        <ShieldXIcon />Not Private
-      </span>
-    );
-  }
-
   let expandButton = null;
   if (!isMobile()) {
     let expandIcon = <MaximizeIcon />;
@@ -255,40 +233,8 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
     );
   }
 
-  const toolResultsById = {};
-  for (const message of messages) {
-    if (message.role === "tool") {
-      toolResultsById[message.toolCallId] = message;
-    }
-  }
-
-  // Each agent step is its own assistant message, so tool calls from consecutive steps are merged into one activity line.
-  const chatItems = [];
-  for (const message of messages) {
-    if (message.role === "tool") {
-      continue;
-    }
-
-    const hasText = message.role === "user" || message.content !== "" || message.isCancelled;
-    if (hasText) {
-      chatItems.push({ key: message.messageId, message: message });
-    }
-
-    if (message.role === "assistant" && message.toolCalls.length > 0) {
-      const lastItem = chatItems[chatItems.length - 1];
-      if (lastItem !== undefined && lastItem.toolCalls !== undefined) {
-        lastItem.toolCalls.push(...message.toolCalls);
-      } else {
-        chatItems.push({ key: `activity-${message.messageId}`, toolCalls: [...message.toolCalls] });
-      }
-    }
-  }
-
-  if (isWorking && partialText === "" && chatItems.length > 0 && chatItems[chatItems.length - 1].toolCalls !== undefined) {
-    chatItems.pop();
-  }
-
-  const messageItems = chatItems.map(item => {
+  const toolResultsById = getToolResultsById(messages);
+  const messageItems = buildChatItems(messages, isWorking, partialText).map(item => {
     if (item.toolCalls !== undefined) {
       return <ToolActivity key={item.key} toolCalls={item.toolCalls} toolResultsById={toolResultsById} />;
     }
@@ -318,7 +264,7 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
     } else if (runningToolCall !== undefined) {
       statusText = getRunningLabel(runningToolCall);
     }
-    progressElement = <div className="chat-view-thinking"><span className="chat-view-thinking-text">{statusText}</span></div>;
+    progressElement = <ThinkingIndicator text={statusText} />;
   }
 
   let errorElement = null;
@@ -342,7 +288,7 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
         <div className="chat-view-header">
           <Button variant="ghost" className="chat-view-back" onClick={handleBackClick}><BackIcon /></Button>
           <div className="chat-view-heading">{heading}</div>
-          {privacyBadge}
+          <PrivacyBadge bot={bot} replyEndpoints={replyEndpoints} messages={messages} />
           {expandButton}
         </div>
 
@@ -358,7 +304,7 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
 
         {tableOfContents}
         <SelectionMenu containerRef={scrollRef} onQuote={handleQuote} onSideQuestion={handleSideQuestion} />
-        <Composer botId={bot.botId} quote={quote} inputModalities={inputModalities} isNewChat={threadId === undefined} isWorking={isWorking} isDisabled={!isOnline} onSend={handleSend} onStop={handleStop} />
+        <Composer bot={bot} quote={quote} isNewChat={threadId === undefined} isWorking={isWorking} isDisabled={!isOnline} onSend={handleSend} onStop={handleStop} />
       </div>
 
       <SideQuestionPanel threadId={threadId} sideQuestion={sideQuestion} onClose={handleSideQuestionClose} />

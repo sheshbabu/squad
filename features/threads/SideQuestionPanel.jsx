@@ -1,8 +1,9 @@
 import Button from '../../commons/components/Button.jsx';
 import Markdown from '../../commons/components/Markdown.jsx';
-import { CloseIcon, SendIcon } from '../../commons/components/Icon.jsx';
+import { CloseIcon } from '../../commons/components/Icon.jsx';
 import ApiClient from '../../commons/http/ApiClient.js';
-import isMobile from '../../commons/utils/isMobile.js';
+import { ChatInput } from './ChatInput.jsx';
+import ThinkingIndicator from './ThinkingIndicator.jsx';
 import './SideQuestionPanel.css';
 
 const { useState, useRef, useEffect, useLayoutEffect } = React;
@@ -32,27 +33,10 @@ function SideQuestion({ threadId, sideQuestion, onClose }) {
   }, []);
 
   useLayoutEffect(() => {
-    const textarea = textareaRef.current;
-    textarea.style.height = "auto";
-    textarea.style.height = `${textarea.scrollHeight}px`;
-  }, [content]);
-
-  useLayoutEffect(() => {
     scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [turns, isAsking]);
 
   const canSend = content.trim() !== "" && !isAsking;
-
-  function handleContentChange(event) {
-    setContent(event.target.value);
-  }
-
-  function handleKeyDown(event) {
-    if (event.key === "Enter" && !event.shiftKey && !isMobile()) {
-      event.preventDefault();
-      handleSendClick();
-    }
-  }
 
   function handleSendClick() {
     if (!canSend) {
@@ -87,7 +71,7 @@ function SideQuestion({ threadId, sideQuestion, onClose }) {
 
   let thinkingElement = null;
   if (isAsking) {
-    thinkingElement = <div className="chat-view-thinking"><span className="chat-view-thinking-text">Thinking</span></div>;
+    thinkingElement = <ThinkingIndicator />;
   }
 
   return (
@@ -102,20 +86,8 @@ function SideQuestion({ threadId, sideQuestion, onClose }) {
         {thinkingElement}
       </div>
 
-      <div className="composer">
-        <div className="composer-box">
-          <div className="composer-row">
-            <textarea
-              ref={textareaRef}
-              className="composer-input"
-              placeholder="Ask about this"
-              value={content}
-              rows={1}
-              onChange={handleContentChange}
-              onKeyDown={handleKeyDown} />
-            <button type="button" className="composer-button is-primary" onClick={handleSendClick} disabled={!canSend} title="Send"><SendIcon /></button>
-          </div>
-        </div>
+      <div className="side-question-panel-input">
+        <ChatInput inputRef={textareaRef} value={content} placeholder="Ask about this" canSend={canSend} onChange={setContent} onSend={handleSendClick} />
       </div>
     </div>
   );
