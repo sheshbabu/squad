@@ -42,7 +42,12 @@ func buildRequest(bot bots.Bot, thread threads.Thread, messages []threads.Messag
 		return llm.Request{}, err
 	}
 
-	llmMessages := []llm.Message{{Role: "system", Content: buildSystemPrompt(bot, thread, aboutMe, memoryList, fileList)}}
+	isUnattended := isUnattendedRun(thread, messages)
+	if isUnattended {
+		toolDefinitions = append(toolDefinitions, notifyUserTool)
+	}
+
+	llmMessages := []llm.Message{{Role: "system", Content: buildSystemPrompt(bot, thread, isUnattended, aboutMe, memoryList, fileList)}}
 
 	currentTurnStart := 0
 	for i, message := range messages {
@@ -72,7 +77,7 @@ func buildRequest(bot bots.Bot, thread threads.Thread, messages []threads.Messag
 	return llm.Request{Model: bot.Model, Provider: bot.Provider, ReasoningEffort: bot.ReasoningEffort, User: GetGatewayUser(bot.BotID), Messages: llmMessages, Tools: toolDefinitions}, nil
 }
 
-func buildSystemPrompt(bot bots.Bot, thread threads.Thread, aboutMe string, memoryList []memories.Memory, fileList []files.File) string {
+func buildSystemPrompt(bot bots.Bot, thread threads.Thread, isUnattended bool, aboutMe string, memoryList []memories.Memory, fileList []files.File) string {
 	sections := []string{}
 
 	if strings.TrimSpace(bot.SystemPrompt) != "" {
@@ -83,6 +88,10 @@ func buildSystemPrompt(bot bots.Bot, thread threads.Thread, aboutMe string, memo
 
 	if thread.ScheduleID != nil {
 		sections = append(sections, "This chat was started automatically by a schedule, so carry out the first message's task without asking follow-up questions.")
+	}
+
+	if isUnattended {
+		sections = append(sections, notifyUserPrompt)
 	}
 
 	if aboutMe != "" {

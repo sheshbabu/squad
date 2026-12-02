@@ -136,7 +136,7 @@ func runThread(ctx context.Context, threadID int) error {
 		}
 
 		if messages[len(messages)-1].Role == threads.ROLE_ASSISTANT {
-			return finishRun(thread)
+			return finishRun(thread, messages)
 		}
 
 		if modelCalls >= maxModelCallsPerRun {
@@ -152,7 +152,10 @@ func runThread(ctx context.Context, threadID int) error {
 
 func runToolCalls(ctx context.Context, bot bots.Bot, threadID int, toolCalls []llm.ToolCall) error {
 	for _, toolCall := range toolCalls {
-		result := tools.Run(ctx, bot, toolCall)
+		result := "Sent. Now write your reply as usual, since the user reads it when they open the chat."
+		if toolCall.Function.Name != notifyUserToolName {
+			result = tools.Run(ctx, bot, toolCall)
+		}
 
 		// A tool interrupted by Stop has no real result, and the cancel path records one instead.
 		if ctx.Err() != nil {
@@ -207,12 +210,14 @@ func callModel(ctx context.Context, gateway llm.Gateway, bot bots.Bot, thread th
 	return nil
 }
 
-func finishRun(thread threads.Thread) error {
+func finishRun(thread threads.Thread, messages []threads.Message) error {
 	if err := threads.SetThreadStatus(thread.ThreadID, threads.STATUS_IDLE, ""); err != nil {
 		return err
 	}
-	if err := threads.SetThreadUnread(thread.ThreadID, true); err != nil {
-		return err
+	if thread.ScheduleID == nil || calledNotifyUserThisTurn(messages) {
+		if err := threads.SetThreadUnread(thread.ThreadID, true); err != nil {
+			return err
+		}
 	}
 	threads.PublishStatus(thread.ThreadID)
 

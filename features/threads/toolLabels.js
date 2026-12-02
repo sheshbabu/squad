@@ -24,6 +24,7 @@ const TOOL_LABELS = {
   create_schedule: { group: "schedules", running: args => `Scheduling "${args.name}"`, done: "Scheduled", detail: args => args.name },
   update_schedule: { group: "schedules", running: () => "Updating a schedule", done: "Updated a schedule", detail: args => args.name },
   delete_schedule: { group: "schedules", running: () => "Deleting a schedule", done: "Deleted a schedule" },
+  notify_user: { group: "notify", running: () => "Notifying you", done: "Notified you", detail: args => args.message },
   calendar_list_events: { group: "calendar", running: args => `Checking the calendar from ${args.from} to ${args.to}`, done: "Checked the calendar", detail: args => `${args.from} to ${args.to}` },
 };
 

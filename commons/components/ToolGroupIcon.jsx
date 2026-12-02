@@ -1,4 +1,4 @@
-import { CalendarIcon, ClockIcon, DatabaseIcon, FileIcon, HistoryIcon, GlobeIcon, NewspaperIcon, NotepadIcon, ToolIcon } from './Icon.jsx';
+import { CalendarIcon, ClockIcon, DatabaseIcon, FileIcon, HistoryIcon, GlobeIcon, InboxIcon, NewspaperIcon, NotepadIcon, ToolIcon } from './Icon.jsx';
 
 const GROUP_ICONS = {
   memory: <DatabaseIcon />,
@@ -10,6 +10,7 @@ const GROUP_ICONS = {
   reddit: <NewspaperIcon />,
   zen: <NotepadIcon />,
   calendar: <CalendarIcon />,
+  notify: <InboxIcon />,
 };
 
 export default function ToolGroupIcon({ groupId }) {

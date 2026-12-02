@@ -29,7 +29,7 @@
 Any OpenAI-compatible chat completions API. OpenRouter is registered from `OPENROUTER_API_KEY` and adds provider pinning (`provider.order` with `allow_fallbacks: false`) and usage with cost. Assistant messages keep `reasoning_details` and send them back, since reasoning models need them across tool calls.
 
 ## Scheduled tasks
-The scheduler checks every 30s for due schedules, then creates a new thread with the schedule's prompt and starts a run. `next_run_at` is computed in local time (`TZ`). Missed runs fire once on startup. "Run now" starts a run without moving `next_run_at`. A one-time schedule (`once`, with a `run_date`) turns itself off after it runs rather than deleting itself, so its run chat keeps the link to it. Bots manage schedules with the schedule tools, and both the tools and the API check them with `PrepareSchedule`.
+The scheduler checks every 30s for due schedules, then creates a new thread with the schedule's prompt and starts a run. `next_run_at` is computed in local time (`TZ`). Missed runs fire once on startup. "Run now" starts a run without moving `next_run_at`. A one-time schedule (`once`, with a `run_date`) turns itself off after it runs rather than deleting itself, so its run chat keeps the link to it. A reply in a scheduled chat reaches the Inbox only if that turn calls `notify_user`. The agent loop offers the tool on the schedule's first run alone, rather than through the tools registry, and failed runs always reach the Inbox. Bots manage schedules with the schedule tools, and both the tools and the API check them with `PrepareSchedule`.
 
 ## Tool names
 - Built-in tools put the verb first: `read_file`, `save_memory`. `web_search` and `web_fetch` keep the names most other apps use.
