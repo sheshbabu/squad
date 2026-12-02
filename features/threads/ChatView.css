@@ -74,6 +74,42 @@
         padding: var(--spacing-2) var(--spacing-6) var(--spacing-6);
     }
 
+    .chat-view-scroll-anchor {
+        position: relative;
+        height: 0;
+
+        .chat-view-scroll-button {
+            position: absolute;
+            bottom: var(--spacing-2);
+            left: 50%;
+            translate: -50% 0;
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: 1px solid var(--neutral-200);
+            border-radius: 50%;
+            background-color: var(--bg-primary);
+            color: var(--neutral-900);
+            box-shadow: var(--shadow-3);
+            cursor: pointer;
+
+            &:hover {
+                background-color: var(--neutral-100);
+            }
+
+            svg.lucide {
+                width: var(--icon-sm);
+                height: var(--icon-sm);
+
+                path {
+                    stroke: currentColor;
+                }
+            }
+        }
+    }
+
     .chat-view-load-earlier {
         display: flex;
         justify-content: center;

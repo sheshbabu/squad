@@ -2,6 +2,7 @@ import Markdown from '../../commons/components/Markdown.jsx';
 import { FileIcon, CopyIcon, CheckIcon, ChevronRightIcon } from '../../commons/components/Icon.jsx';
 import { COPIED_DURATION, copyText, isClipboardAvailable } from '../../commons/utils/clipboard.js';
 import formatDate from '../../commons/utils/formatDate.js';
+import formatFullDate from '../../commons/utils/formatFullDate.js';
 import ToolGroupIcon from '../../commons/components/ToolGroupIcon.jsx';
 import { getSummaryLabel, getDoneLabel, getToolGroup } from './toolLabels.js';
 import './MessageItem.css';
@@ -121,7 +122,7 @@ function MessageActions({ content, createdAt }) {
 
   return (
     <div className="message-item-actions">
-      <span className="message-item-time" title={new Date(createdAt).toLocaleString()}>{formatDate(new Date(createdAt))}</span>
+      <span className="message-item-time" title={formatFullDate(new Date(createdAt))}>{formatDate(new Date(createdAt))}</span>
       {copyButton}
     </div>
   );

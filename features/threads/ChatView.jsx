@@ -4,7 +4,7 @@ import Spinner from '../../commons/components/Spinner.jsx';
 import EmptyState from '../../commons/components/EmptyState.jsx';
 import { openModal } from '../../commons/components/Modal.jsx';
 import BotAvatar from '../../commons/components/BotAvatar.jsx';
-import { BackIcon, RetryIcon, MaximizeIcon, MinimizeIcon } from '../../commons/components/Icon.jsx';
+import { BackIcon, RetryIcon, MaximizeIcon, MinimizeIcon, ArrowDownLongIcon } from '../../commons/components/Icon.jsx';
 import { useLayout } from '../../commons/contexts/LayoutContext.jsx';
 import isMobile from '../../commons/utils/isMobile.js';
 import { getRunningLabel } from './toolLabels.js';
@@ -40,11 +40,11 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
   const [replyEndpoints, setReplyEndpoints] = useState([]);
   const [quote, setQuote] = useState(null);
   const [sideQuestion, setSideQuestion] = useState(null);
+  const [isAtBottom, setIsAtBottom] = useState(true);
   const isOnline = useIsOnline();
 
   const scrollRef = useRef(null);
   const isFirstLoadRef = useRef(true);
-  const shouldStickToBottomRef = useRef(true);
   const scrollHeightBeforeEarlierRef = useRef(null);
 
   function loadLatestTurns() {
@@ -124,14 +124,14 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
       return;
     }
 
-    if (shouldStickToBottomRef.current) {
+    if (isAtBottom) {
       container.scrollTop = container.scrollHeight;
     }
   }, [messages, partialText, thread?.status]);
 
   function handleScroll() {
     const container = scrollRef.current;
-    shouldStickToBottomRef.current = container.scrollHeight - container.scrollTop - container.clientHeight < 80;
+    setIsAtBottom(container.scrollHeight - container.scrollTop - container.clientHeight < 80);
   }
 
   function handleLoadEarlierClick() {
@@ -146,7 +146,7 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
   }
 
   function handleSend(content, attachmentIds) {
-    shouldStickToBottomRef.current = true;
+    setIsAtBottom(true);
 
     if (threadId === undefined) {
       return ApiClient.createThread(bot.botId, { content, attachmentIds })
@@ -161,6 +161,10 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
         setMessages(previous => mergeMessages(previous, [message]));
         setThread(previous => ({ ...previous, status: "working", errorMessage: "" }));
       });
+  }
+
+  function handleScrollToBottomClick() {
+    scrollRef.current.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }
 
   function handleQuote(text) {
@@ -277,6 +281,15 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
     );
   }
 
+  let scrollToBottomButton = null;
+  if (!isAtBottom) {
+    scrollToBottomButton = (
+      <div className="chat-view-scroll-anchor">
+        <button type="button" className="chat-view-scroll-button" onClick={handleScrollToBottomClick} title="Scroll to bottom"><ArrowDownLongIcon /></button>
+      </div>
+    );
+  }
+
   let tableOfContents = null;
   if (isChatExpanded && sideQuestion === null) {
     tableOfContents = <TableOfContents messages={messages} scrollRef={scrollRef} />;
@@ -304,6 +317,7 @@ export default function ChatView({ bot, threadId, backPath, onThreadChange, onTh
 
         {tableOfContents}
         <SelectionMenu containerRef={scrollRef} onQuote={handleQuote} onSideQuestion={handleSideQuestion} />
+        {scrollToBottomButton}
         <Composer bot={bot} quote={quote} isNewChat={threadId === undefined} isWorking={isWorking} isDisabled={!isOnline} onSend={handleSend} onStop={handleStop} />
       </div>
 

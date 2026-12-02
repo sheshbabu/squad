@@ -1,5 +1,6 @@
 import Link from '../../commons/components/Link.jsx';
 import formatDate from '../../commons/utils/formatDate.js';
+import formatFullDate from '../../commons/utils/formatFullDate.js';
 import './ThreadsList.css';
 
 export default function ThreadsList({ threads, selectedThreadId, basePath, emptyText, bots }) {
@@ -28,7 +29,7 @@ export default function ThreadsList({ threads, selectedThreadId, basePath, empty
         </div>
         <div className="threads-list-subtext">
           {renderLabel(thread, bots)}
-          <span className="threads-list-time" title={updatedAt.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}>{formatDate(updatedAt)}</span>
+          <span className="threads-list-time" title={formatFullDate(updatedAt)}>{formatDate(updatedAt)}</span>
         </div>
       </Link>
     );

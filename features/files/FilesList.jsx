@@ -1,5 +1,6 @@
 import Link from '../../commons/components/Link.jsx';
 import formatDate from '../../commons/utils/formatDate.js';
+import formatFullDate from '../../commons/utils/formatFullDate.js';
 import './FilesList.css';
 
 export default function FilesList({ botId, files, selectedFileName }) {
@@ -20,7 +21,7 @@ export default function FilesList({ botId, files, selectedFileName }) {
         <div className="files-list-name">{file.title || file.name}</div>
         <div className="files-list-subtext">
           <span className="files-list-filename">{file.name}</span>
-          <span title={updatedAt.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}>{formatDate(updatedAt)}</span>
+          <span title={formatFullDate(updatedAt)}>{formatDate(updatedAt)}</span>
         </div>
       </Link>
     );
