@@ -93,7 +93,7 @@ func registerRedditTools() {
 
 	register("reddit", Tool{
 		Name:        "reddit_read_comments",
-		Description: "Read the comments of a Reddit post, flattened and sorted by score. Low-scoring comments are dropped because that is where the substance tends to be.",
+		Description: "Read the comments of a Reddit post, flattened and sorted by score. Comments below minScore are dropped, since the substance tends to be in higher-scoring ones.",
 		Parameters: objectSchema(map[string]any{
 			"permalink": stringProperty("The post permalink from a search or listing result, starting with /r/."),
 			"minScore":  integerProperty("Drop comments scoring below this. Defaults to 15."),

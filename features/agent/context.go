@@ -81,7 +81,7 @@ func buildSystemPrompt(bot bots.Bot, thread threads.Thread, isUnattended bool, a
 	sections := []string{}
 
 	if strings.TrimSpace(bot.SystemPrompt) != "" {
-		sections = append(sections, strings.TrimSpace(bot.SystemPrompt))
+		sections = append(sections, "Your instructions, written by the user:\n"+strings.TrimSpace(bot.SystemPrompt))
 	}
 
 	sections = append(sections, fmt.Sprintf("You are %s. The current date and time is %s.", bot.Name, time.Now().Format("Monday, 2 January 2006, 15:04 MST")))

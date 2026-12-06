@@ -22,7 +22,7 @@ func registerMemoryTools() {
 		Name:        "delete_memory",
 		Description: "Delete a saved memory that is wrong or no longer true. To change a memory, delete it and save the new version.",
 		Parameters: objectSchema(map[string]any{
-			"memoryId": integerProperty("The id shown next to the memory in your instructions."),
+			"memoryId": integerProperty("The id shown next to the memory in your list of memories."),
 		}, "memoryId"),
 		Run: runDeleteMemory,
 	})
