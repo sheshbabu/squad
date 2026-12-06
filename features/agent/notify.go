@@ -17,7 +17,7 @@ var notifyUserTool = llm.Tool{
 		Parameters: map[string]any{
 			"type": "object",
 			"properties": map[string]any{
-				"message": map[string]any{"type": "string", "description": "What to tell the user, in a sentence or two."},
+				"message": map[string]any{"type": "string", "description": "One line with the actionable bit first. Put the details in your reply."},
 			},
 			"required": []string{"message"},
 		},
