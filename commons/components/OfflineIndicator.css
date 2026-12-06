@@ -2,7 +2,7 @@
     position: fixed;
     top: 0;
     background: var(--red-600);
-    color: white;
+    color: var(--white);
     text-align: center;
     font: var(--sm);
     z-index: var(--z-critical);

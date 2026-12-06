@@ -53,7 +53,7 @@
             rect,
             ellipse,
             path {
-                stroke: white;
+                stroke: var(--white);
                 stroke-width: 3;
             }
         }

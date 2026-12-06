@@ -1,0 +1,24 @@
+version: "2"
+
+run:
+  build-tags:
+    - fts5
+
+linters:
+  settings:
+    errcheck:
+      exclude-functions:
+        - (*database/sql.Tx).Rollback
+        - (net/http.ResponseWriter).Write
+        - io/fs.WalkDir
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
+      # PrepareSchedule's errors are shown to people as is, so they start with a capital.
+      - linters:
+          - staticcheck
+        text: ST1005

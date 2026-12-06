@@ -43,12 +43,11 @@
         }
 
         svg.lucide {
-                width: var(--icon-sm);
-                height: var(--icon-sm);
+            width: var(--icon-sm);
+            height: var(--icon-sm);
 
-                path {
-                    stroke: currentColor;
-                }
+            path {
+                stroke: currentColor;
             }
         }
 

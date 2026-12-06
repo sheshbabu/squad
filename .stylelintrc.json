@@ -1,0 +1,31 @@
+{
+    "ignoreFiles": ["assets/bundle.css", "assets/github.min.css", "assets/reset.css"],
+    "rules": {
+        "declaration-no-important": true,
+        "selector-max-id": 0,
+        "color-no-hex": [true, { "message": "Use a color token from assets/index.css instead of a hex color. Add a token there if none fits." }],
+        "color-named": ["never", { "message": "Use a color token from assets/index.css instead of a named color. Add a token there if none fits." }],
+        "declaration-property-value-disallowed-list": [{ "/.*/": ["/(rgba?|hsla?|hwb|oklch|oklab|lab|lch)\\(\\s*[\\d.]/"] }, { "message": "Use a color token, or rgb(from var(--token) r g b / 0.1) for a see-through version, instead of a hardcoded color." }],
+        "unit-disallowed-list": [["rem", "em"], { "message": "Use px or a token. rem and em only belong in assets/index.css." }],
+        "media-feature-name-disallowed-list": [["prefers-color-scheme"], { "message": "Themes live in assets/index.css as light-dark() tokens." }],
+        "property-disallowed-list": [["font-size"], { "message": "Set text size with the font shorthand and a token, like font: var(--sm)." }],
+        "declaration-block-no-shorthand-property-overrides": [true, { "message": "The font shorthand resets font-weight, line-height and font-family, so put those after it." }],
+        "declaration-property-value-allowed-list": [{ "z-index": ["/^var\\(--z-/"] }, { "message": "Use a z-index layer token, like var(--z-modal)." }],
+        "max-nesting-depth": [4, { "message": "Nest at most 4 levels. Past that, extract a sub-component." }],
+        "selector-class-pattern": ["^[a-z][a-z0-9]*(-[a-z0-9]+)*$", { "message": "Class names are flat kebab-case, prefixed with the root class, not BEM." }]
+    },
+    "overrides": [
+        {
+            "files": ["assets/index.css"],
+            "rules": {
+                "selector-max-id": null,
+                "color-no-hex": null,
+                "color-named": null,
+                "declaration-property-value-disallowed-list": null,
+                "unit-disallowed-list": null,
+                "media-feature-name-disallowed-list": null,
+                "property-disallowed-list": null
+            }
+        }
+    ]
+}

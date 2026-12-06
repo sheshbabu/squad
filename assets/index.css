@@ -11,6 +11,7 @@
 
     /* https://tailwindcss.com/docs/colors */
     /* https://gist.github.com/guvener/d8952570d5a8be430580b93800519439 */
+    --white: #FFF;
     --neutral-50: light-dark(#FAFAFA, #171717);
     --neutral-100: light-dark(#F5F5F5, #262626);
     --neutral-200: light-dark(#E5E5E5, #404040);

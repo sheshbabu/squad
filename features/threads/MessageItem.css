@@ -63,13 +63,10 @@
                 svg.lucide {
                     width: var(--icon-sm);
                     height: var(--icon-sm);
+                }
 
-                    path,
-                    circle,
-                    rect,
-                    ellipse {
-                        stroke: currentColor;
-                    }
+                svg.lucide :is(path, circle, rect, ellipse) {
+                    stroke: currentColor;
                 }
             }
 
